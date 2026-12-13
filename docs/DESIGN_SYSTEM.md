@@ -79,3 +79,7 @@ Profile "YOUR JOURNEY. YOUR DISCIPLINE. YOUR SIGNATURE."
 ## Exercise illustrations (Phase 4)
 
 Original, faceless, side-view figures drawn from code: `tools/exercise-art/` (`figure.py` = body + equipment kit, `poses_a.py` / `poses_b.py` = the 72 poses, `generate.py` = writes the SVGs). Run `python tools/exercise-art/generate.py` from the repo root. Square 400×400, palette colours only (a test enforces it), steel figure on a carbon grid, the trained muscle lit in Platinum, equipment in Titanium/Gunmetal, a small grip icon (wide / close / neutral / reverse / diamond) in the corner where the grip is the whole point. Each file is about 3–7 KB and lazy-loaded. They are deliberately stylised and angular rather than anatomical; a commissioned set can replace any file as long as the path stays `/exercises/<muscle>/<slug>.svg`.
+
+## Signature7 Tech mark
+
+A pen-stroke "S" and an angular "7" with a signature underline (`SignatureMark` in `src/components/brand/signature-tech.tsx`). Legible down to 14 px tall. It is a hand-drawn placeholder mark; replace it if a designer supplies a final logo.

@@ -1,0 +1,32 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import { FormError, PhoneField, SubmitButton, TextField, initialFormState } from "@/components/forms/fields";
+import { login } from "../actions";
+
+export function LoginForm() {
+  const [state, action] = useActionState(login, initialFormState);
+  const v = state.values ?? {};
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      <FormError message={state.error} />
+      <PhoneField error={state.fieldErrors?.phone} defaultCountry={v.country} defaultValue={v.phone} />
+      <TextField
+        label="Password"
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        error={state.fieldErrors?.password}
+        required
+      />
+      <SubmitButton pendingLabel="Signing in…">Log in</SubmitButton>
+      <p className="text-center text-sm text-steel">
+        New here?{" "}
+        <Link href="/register" className="text-titanium underline underline-offset-4 hover:text-platinum">
+          Create an account
+        </Link>
+      </p>
+    </form>
+  );
+}

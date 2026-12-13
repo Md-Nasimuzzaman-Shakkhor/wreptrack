@@ -1,0 +1,42 @@
+# Supabase setup (owner steps)
+
+Do these once per Supabase project. **Never paste secret keys into chat or commit them.**
+
+## 1. Local env file
+Create `.env.local` in the project root (it is git-ignored) from `.env.example`:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://<your-project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable (or anon) key>
+```
+Find both in the Supabase dashboard → **Project Settings → API**. Use the *publishable/anon* key only.
+Leave `SUPABASE_SERVICE_ROLE_KEY` empty for now (needed in a later phase, server-only).
+
+## 2. Log in and link the CLI
+```
+npx supabase login
+npx supabase link --project-ref <your-project-ref>
+```
+The project ref is the part of the URL before `.supabase.co`.
+
+## 3. Push the database setup
+```
+npx supabase db push
+```
+Applies `supabase/migrations/*.sql` (tables, security policies, avatar storage).
+
+## 4. Phone sign-in (dashboard → Authentication)
+- **Sign In / Providers → Phone:** enable it.
+- **For development**, add a *test phone number* with a fixed code (Phone provider settings → "Test Phone Numbers and OTPs"), e.g. your own number with code `123456`. No SMS is sent or paid for.
+- **For real SMS** (production), choose a provider (e.g. Twilio Verify) and add its credentials in that same panel. Credentials go in the Supabase dashboard only.
+- **Attack protection:** keep rate limits at their defaults.
+
+## 5. Generate typed database code (after db push)
+```
+npx supabase gen types typescript --linked > src/lib/supabase/database.types.ts
+```
+
+## 6. Run
+```
+npm run dev
+```

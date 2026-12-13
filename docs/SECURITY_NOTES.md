@@ -3,7 +3,8 @@
 ## Authentication
 
 - Supabase Auth, phone + password. Sign-up sends an SMS OTP; the account is usable only after `phone_confirmed_at` is set.
-- Login with phone (or username → resolved server-side to the phone, never returned to the client) + password.
+- Login (Phase 2) is phone + password. The error message is identical for unknown number and wrong password (no account enumeration). Username login is a possible later addition.
+- Sign-up: SMS code first, then password. The profile identity (username, name) is written only after the phone is verified. A phone that already has a finished account signs in instead of re-registering.
 - Sessions in HTTP-only cookies via `@supabase/ssr`; refreshed in the Next.js proxy.
 - Supabase Auth's built-in rate limits for OTP/sign-in stay on; captcha (Turnstile) can be enabled in Supabase if abuse appears.
 - Dev uses Supabase **test phone numbers** with fixed OTPs, so no real SMS is sent and no cost is incurred.

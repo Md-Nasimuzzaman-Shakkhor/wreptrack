@@ -4,7 +4,7 @@
 | ----- | ------------------------------------------- | -------------------------------------------- |
 | 0     | Planning & documentation                    | ✅ Done 2026-12-14                           |
 | 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review   |
-| 2     | Authentication & onboarding                 | ⏳                                           |
+| 2     | Authentication & onboarding                 | 🟡 Code done; live Supabase test pending     |
 | 3     | Gym & workout management                    | ⏳                                           |
 | 4     | Exercise library (72 illustrated exercises) | ⏳                                           |
 | 5     | Workout logging                             | ⏳                                           |
@@ -44,3 +44,17 @@
 **How to verify:** `npm run dev`, open http://localhost:3000, resize to phone width; visit `/home`, `/workout`, `/progress`, `/friends`, `/profile`; `npm run typecheck && npm run lint && npm test && npm run build`.
 
 **Next:** Phase 2 needs a Supabase project (URL + publishable key in `.env.local`) and decisions on SMS provider, default country code and privacy defaults.
+
+## Phase 2 — Authentication & onboarding (2026-12-14)
+
+**Built (code complete, builds, unit-tested)**
+- `supabase/migrations/20261214000001_core_accounts.sql`: enums, `profiles` (RLS, column-level grants, admin-only columns), `gyms`, `gym_memberships`, `is_username_available()`, `complete_onboarding()`, `avatars` storage bucket + policies.
+- Supabase clients, `proxy.ts` (session refresh, redirects), `AuthGate`, session helpers.
+- Register (details) → SMS code → password → onboarding (gym, photo, weekly goal + unit, privacy) → Home. Login, logout, real Profile page, avatar in header.
+- 35 unit tests (phone normalising, username/password rules, image magic bytes, onboarding schemas) pass; lint, type-check, production build pass.
+
+**Not yet verified (needs the owner's Supabase project)**
+- The migration has not been applied; no real sign-up, SMS/OTP, RLS or upload test has run.
+- Steps in `docs/SUPABASE_SETUP.md`. After `db push`: generate types, run the end-to-end test with a Supabase test phone number, then the DB/security review agent.
+
+**Deviations from the spec**: workout split choice moved to Phase 3 (needs workout tables). Username login deferred.

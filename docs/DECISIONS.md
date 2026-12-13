@@ -52,3 +52,19 @@ Why: spec forbids fake numbers and fake functionality; empty states say plainly 
 
 ### 2026-12-14 · Used shadcn's `cn` package and Base UI button primitive
 Why: that is what the current shadcn CLI generates; kept rather than swapping to clsx + tailwind-merge.
+
+### 2026-12-14 · Sign-up order: phone OTP first, then password
+Why: matches the spec (details → OTP → password). Supabase `signInWithOtp` creates the user, `verifyOtp` signs them in, `updateUser({password})` sets the password. Details typed in step 1 travel in an httpOnly cookie (never the URL) and are written to `profiles` only after the phone is verified.
+Edge case: registering with a phone that already belongs to a finished account just signs that person in (they proved phone ownership) and never overwrites the existing profile.
+
+### 2026-12-14 · Login is phone + password only (Phase 2)
+Why: simplest secure path. Username login would need a server-side username→phone lookup; revisit if wanted.
+
+### 2026-12-14 · Onboarding order: gym → photo → goal & unit → privacy; workout split moves to Phase 3
+Why: splits need the workout tables built in Phase 3. `complete_onboarding()` verifies phone confirmed + password set + username + gym membership from trusted data.
+
+### 2026-12-14 · Avatars uploaded through a server action
+Why: file size and real type (magic bytes) are verified on the server instead of trusting the browser; the browser only pre-shrinks to 512px WebP to save mobile data.
+
+### 2026-12-14 · Proxy is an optimistic check; every page verifies again
+Why: Next.js docs say Proxy is not an authorisation layer. `AuthGate` calls `auth.getUser()` (asks the Auth server) behind Suspense.

@@ -1,8 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { Monogram } from "@/components/brand/monogram";
 import { SignatureTechLockup } from "@/components/brand/signature-tech";
 import { Wordmark } from "@/components/brand/wordmark";
+import { HeaderProfileButton } from "./header-profile-button";
+import { UserAvatar } from "./user-avatar";
 import { CommunityCountBadge, type CommunityCount } from "./community-count-badge";
 
 /**
@@ -39,15 +42,9 @@ export function AppHeader({ communityCount }: { communityCount: CommunityCount }
           >
             <Bell className="size-5" strokeWidth={1.7} aria-hidden />
           </button>
-          <Link
-            href="/profile"
-            aria-label="Your profile"
-            className="inline-flex size-11 items-center justify-center rounded-sm"
-          >
-            <span className="flex size-8 items-center justify-center rounded-full border border-steel bg-carbon-raised font-heading text-base text-titanium">
-              ?
-            </span>
-          </Link>
+          <Suspense fallback={<UserAvatar path={null} name={null} className="mx-1.5" />}>
+            <HeaderProfileButton />
+          </Suspense>
         </div>
       </div>
     </header>

@@ -36,7 +36,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
   if (signedIn && path === "/login") {
-    return NextResponse.redirect(new URL("/home", request.url));
+    // The JWT can outlive its session (password changed, user deleted, session revoked). Ask the auth
+    // server before bouncing to /home, otherwise /login -> /home -> /login loops forever.
+    const { data: live } = await supabase.auth.getUser();
+    if (live.user) return NextResponse.redirect(new URL("/home", request.url));
+    await supabase.auth.signOut({ scope: "local" }); // clears the dead cookies via setAll
   }
   return response;
 }

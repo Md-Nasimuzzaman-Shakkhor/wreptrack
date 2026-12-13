@@ -53,6 +53,8 @@ function mailError(error: { message: string; status?: number; code?: string }): 
     /rate|too many|seconds/i.test(error.message)
   )
     return "Too many emails sent. Wait a few minutes, then try again.";
+  if (error.code === "email_address_invalid")
+    return "That email address can't be used. Check it for typos, or try another address.";
   if (error.code === "email_address_not_authorized")
     return "We can't send emails to this address yet. Email delivery is still being set up.";
   return "We couldn't send the code right now. Please try again shortly.";

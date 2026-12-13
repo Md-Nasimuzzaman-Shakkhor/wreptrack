@@ -31,14 +31,18 @@ src/
     onboarding/[step]/                   gym · photo · split · goal · privacy
     (app)/layout.tsx                     AppShell: header (+ community count), sidebar, bottom nav
     (app)/home
-    (app)/workout                        today's workout picker
-    (app)/workout/[sessionId]            exercise cards for the active session
-    (app)/workout/[sessionId]/[exercise] exercise detail + weight entry
+    (app)/workout                        today's workout picker (days of the active routine)   [Phase 3]
+    (app)/workout/routines               my routines + ready-made templates + custom routine   [Phase 3]
+    (app)/workout/routines/[splitId]     edit routine: rename, activate, days (reorder), delete [Phase 3]
+    (app)/workout/days/[dayId]           a workout day: exercises (reorder/remove), rename/delete [Phase 3]
+    (app)/workout/days/[dayId]/add       exercise picker: search + muscle filter                [Phase 3]
+    (app)/workout/[sessionId]            exercise cards for the active session   (Phase 5)
+    (app)/workout/[sessionId]/[exercise] exercise detail + weight entry          (Phase 5)
     (app)/exercises, exercises/[slug]    library + detail (history, chart)
     (app)/progress, progress/sessions/[id], progress/reports/[month]
     (app)/friends, friends/requests, friends/leaderboard, friends/[username], friends/compare
     (app)/profile, profile/settings/*
-    (app)/gyms, gyms/[id]
+    (app)/gyms, gyms/[gymId]             gym directory: search, details, member count, switch gym [Phase 3]
     api/export/route.ts                  personal data export (JSON)
     manifest.ts, icon.tsx, apple-icon.tsx
   components/
@@ -123,9 +127,9 @@ Each exercise row stores `illustration_path`, so any image can later be replaced
 
 ## 10. Environments
 
-|         | Local                                                              | Production                         |
-| ------- | ------------------------------------------------------------------ | ---------------------------------- |
-| App     | `next dev`                                                         | Vercel                             |
-| DB      | Supabase cloud dev project (or local `supabase start` with Docker) | Separate Supabase prod project     |
-| Email   | Supabase built-in mailer (team addresses only, very low limit)     | Custom SMTP (e.g. Resend)          |
-| Secrets | `.env.local` (git-ignored)                                         | Vercel env vars                    |
+|         | Local                                                              | Production                     |
+| ------- | ------------------------------------------------------------------ | ------------------------------ |
+| App     | `next dev`                                                         | Vercel                         |
+| DB      | Supabase cloud dev project (or local `supabase start` with Docker) | Separate Supabase prod project |
+| Email   | Supabase built-in mailer (team addresses only, very low limit)     | Custom SMTP (e.g. Resend)      |
+| Secrets | `.env.local` (git-ignored)                                         | Vercel env vars                |

@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "@/lib/supabase/env";
 
 /** Pages that need a signed-in user. The pages themselves ALSO verify the user (proxy is only an optimistic check). */
-const PROTECTED = ["/home", "/workout", "/progress", "/friends", "/profile", "/onboarding"];
+const PROTECTED = ["/home", "/workout", "/progress", "/friends", "/profile", "/gyms", "/onboarding"];
 
 export async function proxy(request: NextRequest) {
   const env = getSupabaseEnv();

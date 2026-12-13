@@ -56,9 +56,11 @@
 Run the `/wrt-security-review` project skill and the DB/security reviewer agent after Phases 2, 5, 7, 9 and before release.
 
 ## Open items after Phase 2 (from the independent security review)
+
 Fixed already: username case check, reserved/blank usernames, gym-name squatting cap, rejected gyms, suspended accounts finishing onboarding, sign-up cookie cleared on logout.
 
 Still open (decided, scheduled):
+
 1. **Email-code abuse** (medium; was "SMS pumping"): `startRegistration` and `resendOtp` have no CAPTCHA or per-IP/per-email throttle, and unverified addresses create `auth.users` rows (and could be used to spam someone with codes). Fix before real SMS is switched on (Phase 11, or when the SMS provider is chosen): CAPTCHA, tight Supabase SMS rate limits, restricted country list, periodic purge of unconfirmed users.
 2. **Login brute force** (low): relies on Supabase built-in limits; add CAPTCHA after repeated failures (Phase 11).
 3. **Avatar uploads** (low): the Storage policy allows any object name under the user's own folder. Plan: restrict the name pattern, re-encode server-side, per-user quota (Phase 11). Note: the `avatars` bucket is public and URLs contain the user id, so a private profile's photo is still reachable if its URL is known.

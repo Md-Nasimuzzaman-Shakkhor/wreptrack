@@ -1,11 +1,21 @@
 "use client";
 
 import { useActionState } from "react";
-import { FormError, SubmitButton, TextField, initialFormState } from "@/components/forms/fields";
+import {
+  FormError,
+  SubmitButton,
+  TextField,
+  initialFormState,
+  type FormState,
+} from "@/components/forms/fields";
 import { requestGym } from "../actions";
 
-export function RequestGymForm() {
-  const [state, action] = useActionState(requestGym, initialFormState);
+export function RequestGymForm({
+  action: submit = requestGym,
+}: {
+  action?: (prev: FormState, fd: FormData) => Promise<FormState>;
+}) {
+  const [state, action] = useActionState(submit, initialFormState);
   const v = state.values ?? {};
   return (
     <form action={action} className="space-y-4" noValidate>

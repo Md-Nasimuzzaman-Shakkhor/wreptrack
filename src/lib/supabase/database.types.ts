@@ -8,6 +8,60 @@ export type Database = {
   };
   public: {
     Tables: {
+      exercises: {
+        Row: {
+          aliases: string[];
+          created_at: string;
+          description: string | null;
+          equipment: Database["public"]["Enums"]["equipment_type"];
+          id: string;
+          illustration_path: string | null;
+          is_active: boolean;
+          muscle_group: Database["public"]["Enums"]["muscle_group"];
+          name: string;
+          owner_id: string | null;
+          slug: string;
+          tracking_convention: Database["public"]["Enums"]["tracking_convention"];
+        };
+        ComputedFields: never;
+        Insert: {
+          aliases?: string[];
+          created_at?: string;
+          description?: string | null;
+          equipment: Database["public"]["Enums"]["equipment_type"];
+          id?: string;
+          illustration_path?: string | null;
+          is_active?: boolean;
+          muscle_group: Database["public"]["Enums"]["muscle_group"];
+          name: string;
+          owner_id?: string | null;
+          slug: string;
+          tracking_convention: Database["public"]["Enums"]["tracking_convention"];
+        };
+        Update: {
+          aliases?: string[];
+          created_at?: string;
+          description?: string | null;
+          equipment?: Database["public"]["Enums"]["equipment_type"];
+          id?: string;
+          illustration_path?: string | null;
+          is_active?: boolean;
+          muscle_group?: Database["public"]["Enums"]["muscle_group"];
+          name?: string;
+          owner_id?: string | null;
+          slug?: string;
+          tracking_convention?: Database["public"]["Enums"]["tracking_convention"];
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercises_owner_id_fkey";
+            columns: ["owner_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       gym_memberships: {
         Row: {
           gym_id: string;
@@ -151,6 +205,121 @@ export type Database = {
         };
         Relationships: [];
       };
+      workout_day_exercises: {
+        Row: {
+          created_at: string;
+          day_id: string;
+          exercise_id: string;
+          position: number;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          day_id: string;
+          exercise_id: string;
+          position?: number;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          day_id?: string;
+          exercise_id?: string;
+          position?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workout_day_exercises_day_id_user_id_fkey";
+            columns: ["day_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "workout_days";
+            referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "workout_day_exercises_exercise_id_fkey";
+            columns: ["exercise_id"];
+            isOneToOne: false;
+            referencedRelation: "exercises";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      workout_days: {
+        Row: {
+          created_at: string;
+          id: string;
+          muscle_groups: Database["public"]["Enums"]["muscle_group"][];
+          name: string;
+          position: number;
+          split_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          muscle_groups?: Database["public"]["Enums"]["muscle_group"][];
+          name: string;
+          position?: number;
+          split_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          muscle_groups?: Database["public"]["Enums"]["muscle_group"][];
+          name?: string;
+          position?: number;
+          split_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workout_days_split_id_user_id_fkey";
+            columns: ["split_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "workout_splits";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      workout_splits: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_active: boolean;
+          name: string;
+          template_key: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name: string;
+          template_key?: string | null;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_active?: boolean;
+          name?: string;
+          template_key?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workout_splits_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       [_ in never]: never;
@@ -161,11 +330,29 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
       };
+      create_split: {
+        Args: { p_days: Json; p_name: string; p_template_key: string };
+        Returns: string;
+      };
+      delete_split: { Args: { p_split: string }; Returns: undefined };
+      gym_member_count: { Args: { target: string }; Returns: number };
       is_username_available: { Args: { candidate: string }; Returns: boolean };
+      move_day_exercise: {
+        Args: { p_day: string; p_dir: number; p_exercise: string };
+        Returns: undefined;
+      };
+      move_workout_day: {
+        Args: { p_day: string; p_dir: number };
+        Returns: undefined;
+      };
+      set_active_split: { Args: { p_split: string }; Returns: undefined };
     };
     Enums: {
       account_status: "active" | "suspended" | "deleted";
+      equipment_type: "barbell" | "dumbbell" | "cable" | "machine" | "bodyweight" | "smith" | "ez_bar";
       gym_status: "pending" | "verified" | "rejected";
+      muscle_group: "back" | "chest" | "shoulders" | "biceps" | "triceps" | "legs";
+      tracking_convention: "total_with_bar" | "per_dumbbell" | "machine_stack" | "added_load" | "assistance";
       visibility_level: "private" | "friends" | "public";
       weight_unit: "kg" | "lb";
     };
@@ -289,7 +476,10 @@ export const Constants = {
   public: {
     Enums: {
       account_status: ["active", "suspended", "deleted"],
+      equipment_type: ["barbell", "dumbbell", "cable", "machine", "bodyweight", "smith", "ez_bar"],
       gym_status: ["pending", "verified", "rejected"],
+      muscle_group: ["back", "chest", "shoulders", "biceps", "triceps", "legs"],
+      tracking_convention: ["total_with_bar", "per_dumbbell", "machine_stack", "added_load", "assistance"],
       visibility_level: ["private", "friends", "public"],
       weight_unit: ["kg", "lb"],
     },

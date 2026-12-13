@@ -45,37 +45,47 @@ Why: Claude Code already ships a built-in `/security-review`; a clash would make
 Why: spec asks not to over-engineer sync; `(session_id, exercise_id)` + max semantics makes replays safe.
 
 ### 2026-12-14 · Compact monogram (no barbell plates) for headers
+
 Why: at ≤36px the plates crowded the letters; dropping them makes "WR" legible. Full mark stays for large uses and app icons.
 
 ### 2026-12-14 · Phase 1 ships section shells and a loading-only member badge
+
 Why: spec forbids fake numbers and fake functionality; empty states say plainly what arrives later.
 
 ### 2026-12-14 · Used shadcn's `cn` package and Base UI button primitive
+
 Why: that is what the current shadcn CLI generates; kept rather than swapping to clsx + tailwind-merge.
 
 ### 2026-12-14 · Sign-up order: phone OTP first, then password
+
 Why: matches the spec (details → OTP → password). Supabase `signInWithOtp` creates the user, `verifyOtp` signs them in, `updateUser({password})` sets the password. Details typed in step 1 travel in an httpOnly cookie (never the URL) and are written to `profiles` only after the phone is verified.
 Edge case: registering with a phone that already belongs to a finished account just signs that person in (they proved phone ownership) and never overwrites the existing profile.
 
 ### 2026-12-14 · Login is phone + password only (Phase 2)
+
 Why: simplest secure path. Username login would need a server-side username→phone lookup; revisit if wanted.
 
 ### 2026-12-14 · Onboarding order: gym → photo → goal & unit → privacy; workout split moves to Phase 3
+
 Why: splits need the workout tables built in Phase 3. `complete_onboarding()` verifies phone confirmed + password set + username + gym membership from trusted data.
 
 ### 2026-12-14 · Avatars uploaded through a server action
+
 Why: file size and real type (magic bytes) are verified on the server instead of trusting the browser; the browser only pre-shrinks to 512px WebP to save mobile data.
 
 ### 2026-12-14 · Proxy is an optimistic check; every page verifies again
+
 Why: Next.js docs say Proxy is not an authorisation layer. `AuthGate` calls `auth.getUser()` (asks the Auth server) behind Suspense.
 
 ### 2026-12-14 · Dev login bypass (TEMPORARY — remove before launch)
+
 Why: SMS needs a paid provider, and testing every screen behind a code is slow.
 How it is locked: works only when ALL are true: `NODE_ENV=development` (`next dev`), `DEV_BYPASS_LOGIN=true` in `.env.local`, not on Vercel, a service key is present, and the request host is localhost. Production builds ignore it. Each login sets a fresh random password, so no permanent known password exists. Test users (`dev-tester-N@wreptrack.test`, fictional +1 555 01xx numbers) are flagged `is_test_account = true`, so they are never counted as members.
 Caveat: the test users live in the same Supabase project that will go live, so they must be deleted before launch.
 **To remove:** (1) delete `src/features/dev-bypass/`; (2) delete the lines marked `DEV-BYPASS` in `src/app/(auth)/login/page.tsx` and `register/page.tsx`; (3) remove `DEV_BYPASS_LOGIN` from `.env.local` / `.env.example`; (4) run in the Supabase SQL editor: `delete from auth.users where email like '%@wreptrack.test';` (profiles and their data cascade); (5) `git grep DEV-BYPASS` must return nothing.
 
 ### 2026-12-14 · Lessons from the first live database test (Phase 2)
+
 - **RLS loops**: two policies that query each other's table (gyms ↔ gym_memberships) make Postgres fail with 42P17 "infinite recursion", even if the logic would end. Break the loop with a small `SECURITY DEFINER` helper (`can_join_gym`). Rule: a policy may query another table only if that table's policies do not query back.
 - **Column grants vs `upsert`**: `upsert` also writes the key column. Our grants let members change only `gym_id`, so we use update-then-insert (`setMyGym`).
 - **Supabase does not auto-grant** table access to `service_role` in this project: grant explicitly in migrations (migration 2).
@@ -84,7 +94,17 @@ Caveat: the test users live in the same Supabase project that will go live, so t
 - **CLI**: this Supabase CLI version targets a local DB unless `--remote` is given. Our only project is labelled "production" even while we test, so every migration is applied to it deliberately and previewed with `--dry-run` first.
 
 ### 2026-12-14 · Sign-in by EMAIL instead of phone (supersedes the phone decisions above)
+
 Owner decision. Why: SMS needs a paid provider and per-message cost; email is free, works with Gmail and any provider, and Supabase email auth is built in.
 Flow is unchanged in shape: details → emailed code (`signInWithOtp({email})` / `verifyOtp(type: "email")`) → password → onboarding. Login is email + password. An email that already has a finished account just signs in.
 Consequences: `complete_onboarding()` and the member-count rule use `email_confirmed_at`; `phone_discoverable` and phone lookup removed; the privacy step has one fewer toggle. Phone can return later as an optional extra (needs an SMS provider).
 Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` as one inbox but Supabase sees different addresses; built-in mailer only reaches team addresses (custom SMTP needed before launch).
+
+### 2026-12-14 · Phase 3 design choices
+
+- **Catalogue seeded now, art later.** Assigning exercises to days needs the `exercises` table, so migration 7 seeds all 72 shared exercises (name, muscle, equipment, weight convention, search aliases). Descriptions and illustrations arrive in Phase 4; until then tiles show the muscle group instead of pretend artwork. `src/content/exercise-catalog.ts` mirrors the seed so tests and the art work share slugs.
+- **Routine = split.** A user can own up to 10 routines and has exactly one active; the Workout page shows the active routine's days. Single-day templates (Back + Biceps, …) are routines with one day. Days and exercises are reordered with up/down buttons (44px, no drag-and-drop) which work without JavaScript and on every phone.
+- **Atomic template creation.** `create_split` builds a routine, its days and exercises in one database transaction, running as the caller (security invoker) so row-level security still applies.
+- **Gym member count** is exposed per gym as one integer via `gym_member_count` (same eligibility as the global counter, test accounts excluded). The spec lists it under gym information; the separate "members in my gym" header counter stays out of the MVP.
+- **Gym verification** has no admin screen yet: verify a gym in the Supabase table editor (set `status = 'verified'`). Until then new gyms are visible only to the member who added them.
+- **Workout-split choice during onboarding** stays out; users choose a routine from the Workout page.

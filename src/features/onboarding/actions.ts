@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import type { FormState } from "@/components/forms/fields";
 import { MAX_AVATAR_BYTES, sniffImage } from "@/lib/image-sniff";
 import { getUser } from "@/lib/auth/session";
+import { setMyGym } from "@/features/gyms/membership";
 import { createClient } from "@/lib/supabase/server";
 import { gymRequestSchema, preferencesSchema, privacySchema, uuidSchema } from "./schemas";
 
@@ -15,31 +16,6 @@ async function requireUserId(): Promise<string> {
   const user = await getUser();
   if (!user) redirect("/login");
   return user.id;
-}
-
-type Db = Awaited<ReturnType<typeof createClient>>;
-
-/**
- * Put the signed-in user in exactly one gym. We update-or-insert instead of `upsert` on purpose:
- * `upsert` also rewrites `user_id`, and the database (rightly) lets members change only `gym_id`.
- */
-async function setMyGym(supabase: Db, uid: string, gymId: string): Promise<boolean> {
-  const updated = await supabase
-    .from("gym_memberships")
-    .update({ gym_id: gymId })
-    .eq("user_id", uid)
-    .select("user_id");
-  if (updated.error) {
-    console.error("[onboarding] gym update failed:", { code: updated.error.code });
-    return false;
-  }
-  if (updated.data.length > 0) return true;
-  const inserted = await supabase.from("gym_memberships").insert({ user_id: uid, gym_id: gymId });
-  if (inserted.error) {
-    console.error("[onboarding] gym insert failed:", { code: inserted.error.code });
-    return false;
-  }
-  return true;
 }
 
 export async function joinGym(formData: FormData) {

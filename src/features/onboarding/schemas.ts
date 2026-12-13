@@ -35,7 +35,7 @@ export const uuidSchema = z.uuid();
 /** Strips characters that have special meaning in PostgREST filters. Search text only. */
 export function sanitizeSearch(q: string): string {
   return q
-    .replace(/[^\p{L}\p{N} .'-]/gu, "")
+    .replace(/[^\p{L}\p{M}\p{N} .'-]/gu, "")
     .trim()
     .slice(0, 60);
 }

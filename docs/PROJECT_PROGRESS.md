@@ -1,24 +1,25 @@
 # Project Progress
 
-| Phase | Name                                        | Status                                       |
-| ----- | ------------------------------------------- | -------------------------------------------- |
-| 0     | Planning & documentation                    | ✅ Done 2026-12-14                           |
-| 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review   |
+| Phase | Name                                        | Status                                                                                        |
+| ----- | ------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 0     | Planning & documentation                    | ✅ Done 2026-12-14                                                                            |
+| 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review                                                    |
 | 2     | Authentication & onboarding                 | 🟢 Done (email sign-in since 2026-12-14); real email-code sign-up to be verified by the owner |
-| 3     | Gym & workout management                    | ⏳                                           |
-| 4     | Exercise library (72 illustrated exercises) | ⏳                                           |
-| 5     | Workout logging                             | ⏳                                           |
-| 6     | Exercise progression                        | ⏳                                           |
-| 7     | Home & member counter                       | ⏳                                           |
-| 8     | Progress reports                            | ⏳                                           |
-| 9     | Friends & social                            | ⏳                                           |
-| 10    | Mobile & PWA                                | ⏳                                           |
-| 11    | Security & testing audit                    | ⏳                                           |
-| 12    | Deployment                                  | ⏳                                           |
+| 3     | Gym & workout management                    | 🟢 Done 2026-12-14 — awaiting owner review                                                    |
+| 4     | Exercise library (72 illustrated exercises) | ⏳                                                                                            |
+| 5     | Workout logging                             | ⏳                                                                                            |
+| 6     | Exercise progression                        | ⏳                                                                                            |
+| 7     | Home & member counter                       | ⏳                                                                                            |
+| 8     | Progress reports                            | ⏳                                                                                            |
+| 9     | Friends & social                            | ⏳                                                                                            |
+| 10    | Mobile & PWA                                | ⏳                                                                                            |
+| 11    | Security & testing audit                    | ⏳                                                                                            |
+| 12    | Deployment                                  | ⏳                                                                                            |
 
 ## Phase 1 — Foundation & visual design (2026-12-14)
 
 **Built**
+
 - Next.js 16.5 + React 19 + TypeScript strict + Tailwind 4 + shadcn/ui (restyled), Prettier, Vitest + RTL, Playwright config.
 - Design tokens (six-colour monochrome palette, fonts via `next/font`, steel grain, cut-corner / bracket utilities) in `src/app/globals.css`.
 - Brand: WR barbell monogram (+ compact variant), WREPTRACK wordmark, Signature7 Tech lockup/mark, favicon, Apple icon, PWA icons (incl. maskable), `manifest.ts`, centralised motivation copy (`src/content/motivation.ts`).
@@ -28,11 +29,13 @@
 - `.claude/`: 4 read-only subagents, 6 skills, Prettier-on-edit hook, dev-server launch config.
 
 **Verified**
+
 - `tsc`, ESLint, 7 unit/component tests, production build: all pass.
 - Browser check: no horizontal overflow on 8 routes × 360/375/390/430/768/1440 px (40 combinations). Header items do not overlap at 360 px (logo ends 159 px, counter starts 182 px).
 - Not run: Playwright e2e (needs a Chromium download; spec written in `tests/e2e/layout.spec.ts`), Lighthouse.
 
 **Known limitations / honest notes**
+
 - Community badge shows a loading skeleton only. Real count arrives in Phase 7 (needs Supabase). No number is faked.
 - Notification bell and avatar are placeholders until Phase 2/9; bell does nothing yet.
 - No auth gating: `(app)` pages are publicly reachable until Phase 2.
@@ -48,12 +51,14 @@
 ## Phase 2 — Authentication & onboarding (2026-12-14)
 
 **Built (code complete, builds, unit-tested)**
+
 - `supabase/migrations/20261214000001_core_accounts.sql`: enums, `profiles` (RLS, column-level grants, admin-only columns), `gyms`, `gym_memberships`, `is_username_available()`, `complete_onboarding()`, `avatars` storage bucket + policies.
 - Supabase clients, `proxy.ts` (session refresh, redirects), `AuthGate`, session helpers.
 - Register (details) → SMS code → password → onboarding (gym, photo, weekly goal + unit, privacy) → Home. Login, logout, real Profile page, avatar in header.
 - 35 unit tests (phone normalising, username/password rules, image magic bytes, onboarding schemas) pass; lint, type-check, production build pass.
 
 **Not yet verified (needs the owner's Supabase project)**
+
 - The migration has not been applied; no real sign-up, SMS/OTP, RLS or upload test has run.
 - Steps in `docs/SUPABASE_SETUP.md`. After `db push`: generate types, run the end-to-end test with a Supabase test phone number, then the DB/security review agent.
 
@@ -70,3 +75,12 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 
 **Update (switch to email sign-in, 2026-12-14)**: phone replaced by email + code + password everywhere (migration 6, schemas, actions, forms, profile, privacy step, dev login, docs). 49 tests pass. Real email delivery still needs the Supabase email templates to include `{{ .Token }}` (docs/SUPABASE_SETUP.md §4).
 **Blocked for real email codes:** the free-plan default mailer sends links, not codes, and only reaches team addresses. Needs custom SMTP (docs/SUPABASE_SETUP.md §4); templates are ready in `ops/supabase-auth/`. Until then the dev login is the way in.
+
+## Phase 3 — Gym & workout management (2026-12-14)
+
+**Built:** gym directory (`/gyms`, `/gyms/[gymId]`: search, details, status, member count, join/switch, request a new gym, linked from Profile); routines (`/workout/routines`): 8 ready-made templates + custom routine, activate, rename, delete; routine editor (`/workout/routines/[id]`): 12 day presets or a custom day, reorder, rename, delete; day page (`/workout/days/[id]`): exercises with reorder/remove, rename/delete day; exercise picker (`.../add`): search (name + aliases) and muscle filter; Workout page now shows today's workout choices from the active routine.
+**Database:** migration 7 (applied). 72 shared exercises seeded; 4 new tables with owner-only RLS; limits; 5 invoker functions + `gym_member_count`.
+**Checks:** types + lint clean; unit tests added (catalogue, templates, validation); 32-check two-user security test passed; browser flows tested; 8 pages × 6 widths checked.
+**Also fixed:** nav read the URL outside a loading boundary (broke pages with an id in the URL); login↔home redirect loop on a dead session; Bengali/combining characters in names and searches.
+**Not in this phase (by design):** illustrations and descriptions (Phase 4), custom exercises (Phase 4), logging weights (Phase 5), gym admin screen, gym logo upload.
+**Known limits:** exercise search matches name substrings or an exact alias; ranking and fuzzy matching come in Phase 4. Real email-code sign-up still needs custom SMTP.

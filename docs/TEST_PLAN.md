@@ -8,7 +8,7 @@
 | Unit        | Vitest                                                                  | `lib/weights.ts` (kg↔lb, deltas, assisted inversion, decimals), consistency formula, date/week boundaries, month calendar builder, report aggregation, Zod schemas                   |
 | Component   | Vitest + React Testing Library                                          | weight input (decimal keypad, validation), delta chip, community badge (loading / value / hidden-on-error), calendar, motivation line                                                |
 | Database    | SQL tests run against local/dev Supabase (pgTAP via `supabase test db`) | RLS: user A cannot read/modify B's rows; friend visibility per privacy level; unique (session, exercise); one open draft; generated weight_kg; `verified_member_count()` eligibility |
-| End-to-end  | Playwright (Chromium + mobile WebKit/Chromium emulation)                | register→email code→onboarding→log workout→complete→home calendar/progress update; friend request flow; privacy toggle hides data                                             |
+| End-to-end  | Playwright (Chromium + mobile WebKit/Chromium emulation)                | register→email code→onboarding→log workout→complete→home calendar/progress update; friend request flow; privacy toggle hides data                                                    |
 | Visual      | Built-in browser + Playwright screenshots                               | 360, 375, 390, 430, 768, 1440 px for every main page; header/counter no-overlap check                                                                                                |
 | Performance | Lighthouse (mobile)                                                     | perf ≥ 90, a11y ≥ 95, no CLS from counter                                                                                                                                            |
 
@@ -33,6 +33,15 @@
 - 22.5 kg, 0.5 lb decimals; mixed units compare via weight_kg.
 - Lower weight still plotted; PB = max weight_kg (min for assistance exercises).
 - Date filters include boundary days correctly across time zones (session_date is local date).
+
+## Routines & gyms (Phase 3)
+
+Automated (Vitest): catalogue has 72 unique exercises (12 per muscle group); assisted machines are `assistance`; dumbbell = per-dumbbell, barbell/EZ/smith = total with bar; every template slug exists in the catalogue and belongs to the day's muscles; name/search/direction/uuid validation (incl. Bengali names, markup rejected).
+
+Manual two-user security check (run once against the live project on 2026-12-14, 32 checks, all passed): user A cannot read, insert into, update, delete or re-own user B's routines/days/exercise lists (directly or via the functions); A cannot activate B's routine; signed-in users cannot write to the catalogue; logged-out visitors cannot read `exercises`/routines or call `create_split`/`gym_member_count`; 11th routine and 15th day are refused; exactly one active routine; deleting the active routine activates another. One check (B's exercise order after A's move attempt) is non-binding.
+Not automated on purpose: it needs two real accounts and the secret key, and the only Supabase project is labelled production. Automate in Phase 11 against a separate test project.
+
+Browser: create routine from template → reorder days → add/remove/reorder exercises → rename (valid + invalid) → delete with confirm (cancel + confirm) → gym directory search, details, duplicate-gym refusal; 8 pages × 360/375/390/430/768/1440 px: no sideways scroll, touch targets ≥ 44px.
 
 ## Definition of done for a page
 

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { BadgeCheck, LogOut } from "lucide-react";
+import { BadgeCheck, LogOut, MapPin } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { UserAvatar } from "@/components/app-shell/user-avatar";
 import { SignatureTechLockup } from "@/components/brand/signature-tech";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { logout } from "@/features/auth/actions";
 import { getUser, requireOnboardedProfile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
@@ -25,11 +26,14 @@ async function ProfileCard() {
   const supabase = await createClient();
   const { data: membership } = await supabase
     .from("gym_memberships")
-    .select("gyms(name, city)")
+    .select("gyms(id, name, city)")
     .eq("user_id", profile.id)
     .maybeSingle();
   const gym = membership?.gyms as
-    { name: string; city: string } | { name: string; city: string }[] | null | undefined;
+    | { id: string; name: string; city: string }
+    | { id: string; name: string; city: string }[]
+    | null
+    | undefined;
   const g = Array.isArray(gym) ? gym[0] : gym;
   const joined = new Intl.DateTimeFormat("en", { month: "long", year: "numeric" }).format(
     new Date(profile.created_at),
@@ -55,6 +59,12 @@ async function ProfileCard() {
         <Row label="Weight unit" value={profile.weight_unit.toUpperCase()} />
         <Row label="Member since" value={joined} />
       </dl>
+      <Link
+        href={g ? `/gyms/${g.id}` : "/gyms"}
+        className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}
+      >
+        <MapPin aria-hidden /> {g ? "Gym details & change gym" : "Find your gym"}
+      </Link>
       <form action={logout}>
         <Button type="submit" variant="outline" size="lg" className="w-full">
           <LogOut aria-hidden /> Log out

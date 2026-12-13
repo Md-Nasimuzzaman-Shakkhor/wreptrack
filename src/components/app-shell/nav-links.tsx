@@ -2,17 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import { NAV_ITEMS } from "./nav-items";
 
 function useIsActive() {
   const pathname = usePathname();
-  return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const within = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
+  // The gym directory is reached from Profile, so Profile stays highlighted there.
+  return (href: string) => within(href) || (href === "/profile" && within("/gyms"));
 }
+
+type IsActive = (href: string) => boolean;
+const noneActive: IsActive = () => false;
+
+/**
+ * The current URL is only known at request time, so reading it needs a Suspense boundary (required on pages with
+ * a variable segment such as /workout/days/[dayId]). While it loads we show the same links with nothing highlighted,
+ * so the navigation is never missing and nothing shifts.
+ */
 
 /** Fixed bottom navigation for phones. 64px tall, 5 equal targets, safe-area aware. */
 export function BottomNav() {
-  const isActive = useIsActive();
+  return (
+    <Suspense fallback={<BottomNavView isActive={noneActive} />}>
+      <BottomNavLive />
+    </Suspense>
+  );
+}
+
+function BottomNavLive() {
+  return <BottomNavView isActive={useIsActive()} />;
+}
+
+function BottomNavView({ isActive }: { isActive: IsActive }) {
   return (
     <nav
       aria-label="Main"
@@ -45,7 +68,18 @@ export function BottomNav() {
 
 /** Vertical navigation for the desktop sidebar. */
 export function SidebarNav() {
-  const isActive = useIsActive();
+  return (
+    <Suspense fallback={<SidebarNavView isActive={noneActive} />}>
+      <SidebarNavLive />
+    </Suspense>
+  );
+}
+
+function SidebarNavLive() {
+  return <SidebarNavView isActive={useIsActive()} />;
+}
+
+function SidebarNavView({ isActive }: { isActive: IsActive }) {
   return (
     <nav aria-label="Main">
       <ul className="space-y-1">

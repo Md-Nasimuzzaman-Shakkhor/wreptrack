@@ -28,7 +28,7 @@
 ## Privacy
 
 - Phone numbers never leave `auth.users` except to their owner's settings page.
-- Search returns a minimal card (username, display name, avatar, RepLog ID).
+- Search returns a minimal card (username, display name, avatar, WRepCheck ID).
 - Exact phone lookup only for users with `phone_discoverable = true`, rate-limited per caller.
 - Weights and charts default to **private**; friends see them only if the owner opts in.
 

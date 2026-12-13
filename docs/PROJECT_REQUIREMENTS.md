@@ -22,7 +22,7 @@ Not in MVP: sets, reps, rest timers, AI coaching, calories, meals, volume.
 
 Display name, unique username, unique verified phone (OTP), password, gym, optional avatar, weight unit (kg/lb).
 Onboarding: details → OTP → password → gym (join or request) → avatar → split → weekly goal → Home.
-Phone never shown publicly. Discovery: username, RepLog ID, gym (if discoverable), exact phone (if opted in).
+Phone never shown publicly. Discovery: username, WRepCheck ID, gym (if discoverable), exact phone (if opted in).
 
 ## Community count [08, 20] — mandatory
 
@@ -69,13 +69,13 @@ training days, consistency, most frequent workout, increased/unchanged/reduced e
 
 ## Friends [16]
 
-Search (username, RepLog ID, gym, opt-in phone), requests accept/reject/remove, friend profile by permission,
+Search (username, WRepCheck ID, gym, opt-in phone), requests accept/reject/remove, friend profile by permission,
 daily activity feed ("RAHIM — BACK + BICEPS — COMPLETED TODAY"), same-exercise comparison, weekly consistency
 leaderboard, granular privacy (profile, activity, weights, charts, gym discoverability, phone discovery) enforced by RLS.
 
 ## Profile & settings [17]
 
-Show profile, RepLog ID, gym, joined date, split, target, unit. Edit profile/photo/gym/routine/goal/unit/privacy,
+Show profile, WRepCheck ID, gym, joined date, split, target, unit. Edit profile/photo/gym/routine/goal/unit/privacy,
 change password, phone verified status, data export, account deletion, logout.
 
 ## Mobile & PWA [18, 23]

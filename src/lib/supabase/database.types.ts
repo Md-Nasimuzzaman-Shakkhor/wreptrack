@@ -104,12 +104,12 @@ export type Database = {
           onboarding_completed_at: string | null;
           phone_discoverable: boolean;
           profile_visibility: Database["public"]["Enums"]["visibility_level"];
-          replog_id: string;
           updated_at: string;
           username: string | null;
           weekly_target: number;
           weight_unit: Database["public"]["Enums"]["weight_unit"];
           weights_visibility: Database["public"]["Enums"]["visibility_level"];
+          wrepcheck_id: string;
         };
         ComputedFields: never;
         Insert: {
@@ -125,12 +125,12 @@ export type Database = {
           onboarding_completed_at?: string | null;
           phone_discoverable?: boolean;
           profile_visibility?: Database["public"]["Enums"]["visibility_level"];
-          replog_id?: string;
           updated_at?: string;
           username?: string | null;
           weekly_target?: number;
           weight_unit?: Database["public"]["Enums"]["weight_unit"];
           weights_visibility?: Database["public"]["Enums"]["visibility_level"];
+          wrepcheck_id?: string;
         };
         Update: {
           account_status?: Database["public"]["Enums"]["account_status"];
@@ -145,12 +145,12 @@ export type Database = {
           onboarding_completed_at?: string | null;
           phone_discoverable?: boolean;
           profile_visibility?: Database["public"]["Enums"]["visibility_level"];
-          replog_id?: string;
           updated_at?: string;
           username?: string | null;
           weekly_target?: number;
           weight_unit?: Database["public"]["Enums"]["weight_unit"];
           weights_visibility?: Database["public"]["Enums"]["visibility_level"];
+          wrepcheck_id?: string;
         };
         Relationships: [];
       };
@@ -159,6 +159,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      can_join_gym: { Args: { target: string }; Returns: boolean };
       complete_onboarding: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;

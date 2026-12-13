@@ -7,7 +7,7 @@ export type MyProfile = {
   id: string;
   username: string | null;
   display_name: string | null;
-  replog_id: string;
+  wrepcheck_id: string;
   avatar_path: string | null;
   weight_unit: "kg" | "lb";
   weekly_target: number;
@@ -29,7 +29,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, username, display_name, replog_id, avatar_path, weight_unit, weekly_target, onboarding_completed_at, created_at",
+      "id, username, display_name, wrepcheck_id, avatar_path, weight_unit, weekly_target, onboarding_completed_at, created_at",
     )
     .eq("id", user.id)
     .maybeSingle();

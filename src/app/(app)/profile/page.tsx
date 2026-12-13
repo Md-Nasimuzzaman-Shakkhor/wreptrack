@@ -49,7 +49,7 @@ async function ProfileCard() {
         </div>
       </div>
       <dl className="steel-panel px-5">
-        <Row label="RepLog ID" value={profile.replog_id} />
+        <Row label="WRepCheck ID" value={profile.wrepcheck_id} />
         <Row label="Gym" value={g ? `${g.name}, ${g.city}` : "Not set"} />
         <Row label="Weekly goal" value={`${profile.weekly_target} workouts`} />
         <Row label="Weight unit" value={profile.weight_unit.toUpperCase()} />

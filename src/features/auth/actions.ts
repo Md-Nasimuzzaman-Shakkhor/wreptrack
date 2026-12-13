@@ -17,21 +17,15 @@ function fieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record
 
 const str = (fd: FormData, k: string) => (typeof fd.get(k) === "string" ? (fd.get(k) as string) : "");
 
-/** Step 1 — validate details, send the SMS code. */
+/** Step 1 — validate details, email the code. */
 export async function startRegistration(_prev: FormState, formData: FormData): Promise<FormState> {
   const raw = {
     displayName: str(formData, "displayName"),
     username: str(formData, "username"),
-    country: str(formData, "country"),
-    phone: str(formData, "phone"),
+    email: str(formData, "email"),
   };
   const parsed = parseRegister(raw);
-  const values = {
-    displayName: raw.displayName,
-    username: raw.username,
-    phone: raw.phone,
-    country: raw.country,
-  };
+  const values = { displayName: raw.displayName, username: raw.username, email: raw.email };
   if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors, values };
 
   const supabase = await createClient();
@@ -41,24 +35,30 @@ export async function startRegistration(_prev: FormState, formData: FormData): P
   if (available === false) return { ok: false, fieldErrors: { username: "That username is taken." }, values };
 
   const { error } = await supabase.auth.signInWithOtp({
-    phone: parsed.data.phone,
-    options: { channel: "sms", shouldCreateUser: true },
+    email: parsed.data.email,
+    options: { shouldCreateUser: true },
   });
-  if (error) return { ok: false, error: smsError(error), values };
+  if (error) return { ok: false, error: mailError(error), values };
 
   await setPendingSignup(parsed.data);
   redirect("/register/verify");
 }
 
-function smsError(error: { message: string; status?: number; code?: string }): string {
-  // Server-side diagnostics only: error code and status, never the phone number or the user's input.
-  console.error("[auth] SMS send failed:", { code: error.code, status: error.status });
-  if (error.status === 429 || /rate|too many|seconds/i.test(error.message))
-    return "Too many attempts. Wait a minute, then try again.";
+function mailError(error: { message: string; status?: number; code?: string }): string {
+  // Server-side diagnostics only: error code and status, never the email address or the user's input.
+  console.error("[auth] email code failed:", { code: error.code, status: error.status });
+  if (
+    error.code === "over_email_send_rate_limit" ||
+    error.status === 429 ||
+    /rate|too many|seconds/i.test(error.message)
+  )
+    return "Too many emails sent. Wait a few minutes, then try again.";
+  if (error.code === "email_address_not_authorized")
+    return "We can't send emails to this address yet. Email delivery is still being set up.";
   return "We couldn't send the code right now. Please try again shortly.";
 }
 
-/** Step 2 — verify the SMS code. A verified session now exists. */
+/** Step 2 — verify the emailed code. A verified session now exists. */
 export async function verifyOtp(_prev: FormState, formData: FormData): Promise<FormState> {
   const pending = await getPendingSignup();
   if (!pending) redirect("/register");
@@ -67,13 +67,13 @@ export async function verifyOtp(_prev: FormState, formData: FormData): Promise<F
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({
-    phone: pending.phone,
+    email: pending.email,
     token: code.data,
-    type: "sms",
+    type: "email",
   });
   if (error || !data.user) return { ok: false, fieldErrors: { code: "That code is wrong or has expired." } };
 
-  // The number already belongs to a finished account → this simply signs them in.
+  // The address already belongs to a finished account → this simply signs them in.
   const { data: profile } = await supabase
     .from("profiles")
     .select("onboarding_completed_at")
@@ -91,10 +91,10 @@ export async function resendOtp(): Promise<FormState> {
   if (!pending) redirect("/register");
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithOtp({
-    phone: pending.phone,
-    options: { channel: "sms", shouldCreateUser: true },
+    email: pending.email,
+    options: { shouldCreateUser: true },
   });
-  if (error) return { ok: false, error: smsError(error) };
+  if (error) return { ok: false, error: mailError(error) };
   return { ok: true, error: undefined };
 }
 
@@ -153,24 +153,15 @@ export async function setPasswordAndIdentity(_prev: FormState, formData: FormDat
   redirect("/onboarding/gym");
 }
 
-/** Phone + password sign-in. Error text is deliberately identical for "no such user" and "wrong password". */
+/** Email + password sign-in. Error text is deliberately identical for "no such user" and "wrong password". */
 export async function login(_prev: FormState, formData: FormData): Promise<FormState> {
-  const raw = {
-    country: str(formData, "country"),
-    phone: str(formData, "phone"),
-    password: str(formData, "password"),
-  };
+  const raw = { email: str(formData, "email"), password: str(formData, "password") };
   const parsed = parseLogin(raw);
-  if (!parsed.ok)
-    return {
-      ok: false,
-      fieldErrors: parsed.errors,
-      values: { phone: raw.phone, country: raw.country },
-    };
+  if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors, values: { email: raw.email } };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
-    phone: parsed.data.phone,
+    email: parsed.data.email,
     password: parsed.data.password,
   });
   if (error) {
@@ -179,8 +170,8 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
       ok: false,
       error: limited
         ? "Too many attempts. Wait a minute, then try again."
-        : "Phone number or password is incorrect.",
-      values: { phone: raw.phone, country: raw.country },
+        : "Email or password is incorrect.",
+      values: { email: raw.email },
     };
   }
   redirect("/home");

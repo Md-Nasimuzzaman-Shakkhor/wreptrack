@@ -190,8 +190,8 @@ export default function LandingPage() {
               },
               {
                 icon: EyeOff,
-                title: "Phone stays hidden",
-                body: "Your number verifies your account. It is never shown on your profile or in search.",
+                title: "Email stays hidden",
+                body: "Your email verifies your account. It is never shown on your profile or in search.",
               },
               {
                 icon: ShieldCheck,

@@ -102,7 +102,6 @@ export type Database = {
           id: string;
           is_test_account: boolean;
           onboarding_completed_at: string | null;
-          phone_discoverable: boolean;
           profile_visibility: Database["public"]["Enums"]["visibility_level"];
           updated_at: string;
           username: string | null;
@@ -123,7 +122,6 @@ export type Database = {
           id: string;
           is_test_account?: boolean;
           onboarding_completed_at?: string | null;
-          phone_discoverable?: boolean;
           profile_visibility?: Database["public"]["Enums"]["visibility_level"];
           updated_at?: string;
           username?: string | null;
@@ -143,7 +141,6 @@ export type Database = {
           id?: string;
           is_test_account?: boolean;
           onboarding_completed_at?: string | null;
-          phone_discoverable?: boolean;
           profile_visibility?: Database["public"]["Enums"]["visibility_level"];
           updated_at?: string;
           username?: string | null;

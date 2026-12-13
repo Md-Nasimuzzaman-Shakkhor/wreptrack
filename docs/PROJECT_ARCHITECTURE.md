@@ -9,7 +9,7 @@
  Next.js 16 on Vercel ── Server Components read data · Server Actions write data · route handlers for export
         │  Supabase JS client, carrying the user's login cookie
         ▼
- Supabase ── Auth (phone OTP + password) · Postgres with Row Level Security · Storage (avatars, gym logos)
+ Supabase ── Auth (email code + password) · Postgres with Row Level Security · Storage (avatars, gym logos)
 ```
 
 The browser never talks to the database with special powers. Every query runs _as the logged-in user_, and
@@ -127,5 +127,5 @@ Each exercise row stores `illustration_path`, so any image can later be replaced
 | ------- | ------------------------------------------------------------------ | ---------------------------------- |
 | App     | `next dev`                                                         | Vercel                             |
 | DB      | Supabase cloud dev project (or local `supabase start` with Docker) | Separate Supabase prod project     |
-| SMS     | Supabase test phone numbers (no SMS sent)                          | Real provider (e.g. Twilio Verify) |
+| Email   | Supabase built-in mailer (team addresses only, very low limit)     | Custom SMTP (e.g. Resend)          |
 | Secrets | `.env.local` (git-ignored)                                         | Vercel env vars                    |

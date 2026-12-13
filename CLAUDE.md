@@ -29,7 +29,7 @@ Update the relevant doc in the same change that alters a decision.
 ## Stack
 
 Next.js 16 (App Router, TypeScript strict) · Tailwind CSS 4 · shadcn/ui · Lucide · Recharts · Motion ·
-Supabase (Postgres, Auth with phone OTP, Storage, RLS) · Vitest + React Testing Library · Playwright · ESLint + Prettier · Vercel.
+Supabase (Postgres, Auth with email code + password, Storage, RLS) · Vitest + React Testing Library · Playwright · ESLint + Prettier · Vercel.
 
 ## Product rules that code must respect
 
@@ -48,7 +48,7 @@ Supabase (Postgres, Auth with phone OTP, Storage, RLS) · Vitest + React Testing
 
 - Lives ONLY in the shared authenticated header (`components/app-shell/app-header.tsx`), never per page.
 - Value comes from `public.verified_member_count()` (SECURITY DEFINER, returns one integer).
-- Counts profiles with: phone confirmed (from `auth.users`), onboarding completed, `account_status = 'active'`,
+- Counts profiles with: email confirmed (from `auth.users`), onboarding completed, `account_status = 'active'`,
   `is_test_account = false`, auth user not deleted. Counted by primary key → each account once.
 - Server-side cache ≈ 5 minutes. On error the badge is hidden; never shows a guessed number.
 
@@ -56,7 +56,7 @@ Supabase (Postgres, Auth with phone OTP, Storage, RLS) · Vitest + React Testing
 
 - RLS enabled on every table in `public`. New table without policies = bug.
 - Cross-user reads go through narrow SECURITY DEFINER functions with `set search_path = ''` and schema-qualified names.
-- Phone numbers live only in `auth.users`. Never select, return or log them to the client.
+- Email addresses live only in `auth.users` (never copied into `profiles`). Never select, return or log them to other users. Phone sign-in is OUT for now (decision 2026-12-14).
 - `SUPABASE_SERVICE_ROLE_KEY` is server-only (`import 'server-only'`), never `NEXT_PUBLIC_*`, never in client bundles.
 - `is_test_account`, `account_status`, gym `status` are admin-only columns (column-level grants exclude them).
 - Validate every input with Zod on the server, even if validated on the client.

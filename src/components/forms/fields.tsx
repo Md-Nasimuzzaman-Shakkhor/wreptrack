@@ -3,7 +3,6 @@
 import { useFormStatus } from "react-dom";
 import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { COUNTRIES, DEFAULT_COUNTRY } from "@/lib/phone";
 import { cn } from "@/lib/utils";
 
 export type FormState = {
@@ -73,60 +72,6 @@ export function TextField({
         />
       )}
     </Field>
-  );
-}
-
-/** Country selector + national number. Defaults to Bangladesh (+880). */
-export function PhoneField({
-  error,
-  defaultCountry = DEFAULT_COUNTRY,
-  defaultValue,
-}: {
-  error?: string;
-  defaultCountry?: string;
-  defaultValue?: string;
-}) {
-  const id = useId();
-  return (
-    <div className="space-y-1.5">
-      <label htmlFor={`${id}-phone`} className="block label-caps">
-        Phone number
-      </label>
-      <div className="flex gap-2">
-        <select
-          name="country"
-          defaultValue={defaultCountry}
-          aria-label="Country code"
-          className={cn(inputClass, "w-[7.5rem] shrink-0 px-2")}
-        >
-          {COUNTRIES.map((c) => (
-            <option key={c.code} value={c.code}>
-              {c.code} +{c.dial}
-            </option>
-          ))}
-        </select>
-        <input
-          id={`${id}-phone`}
-          name="phone"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel-national"
-          placeholder="01712 345678"
-          defaultValue={defaultValue}
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? `${id}-err` : undefined}
-          className={inputClass}
-        />
-      </div>
-      {error && (
-        <p id={`${id}-err`} role="alert" className="flex items-start gap-1.5 text-sm text-platinum">
-          <span aria-hidden className="mt-0.5 font-heading text-base leading-none">
-            ▲
-          </span>
-          {error}
-        </p>
-      )}
-    </div>
   );
 }
 

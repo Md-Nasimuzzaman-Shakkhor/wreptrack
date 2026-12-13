@@ -39,7 +39,7 @@ export function DevLoginPanel({ needsKey = false }: { needsKey?: boolean }) {
         </Button>
       </div>
       <p className="text-xs leading-relaxed text-steel">
-        Skips the SMS code. Creates or reuses a flagged test account and signs you in.
+        Skips the email code. Creates or reuses a flagged test account and signs you in.
       </p>
     </form>
   );

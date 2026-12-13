@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { normalizePhone } from "@/lib/phone";
 
 const RESERVED_USERNAMES = new Set([
   "admin",
@@ -40,50 +39,53 @@ export const passwordSchema = z
   .regex(/[A-Za-z]/, "Include at least one letter.")
   .regex(/\d/, "Include at least one number.");
 
+/** Email address: trimmed, lower-cased, max 254 characters (the standard limit). */
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, "That email address is too long.")
+  .pipe(z.email("Enter a valid email address."));
+
+/** Supabase email codes are 6–8 digits depending on project settings; we accept that whole range. */
 export const otpSchema = z
   .string()
   .trim()
-  .regex(/^\d{6}$/, "Enter the 6-digit code.");
+  .regex(/^\d{6,8}$/, "Enter the code from your email.");
 
 type Errors = Record<string, string>;
 export type Parsed<T> = { ok: true; data: T } | { ok: false; errors: Errors };
-
-function phoneToE164(country: string, phone: string): { e164?: string; error?: string } {
-  if (!phone.trim()) return { error: "Enter your phone number." };
-  const e164 = normalizePhone(country, phone);
-  return e164 ? { e164 } : { error: "That doesn't look like a valid phone number." };
-}
 
 /** Validates every field independently so the user sees ALL problems at once. */
 export function parseRegister(raw: {
   displayName: string;
   username: string;
-  country: string;
-  phone: string;
+  email: string;
 }): Parsed<PendingSignup> {
   const errors: Errors = {};
   const name = displayNameSchema.safeParse(raw.displayName);
   if (!name.success) errors.displayName = name.error.issues[0].message;
   const user = usernameSchema.safeParse(raw.username);
   if (!user.success) errors.username = user.error.issues[0].message;
-  const phone = phoneToE164(raw.country, raw.phone);
-  if (phone.error) errors.phone = phone.error;
-  if (Object.keys(errors).length || !name.success || !user.success || !phone.e164)
+  const email = emailSchema.safeParse(raw.email);
+  if (!email.success)
+    errors.email = raw.email.trim() ? email.error.issues[0].message : "Enter your email address.";
+  if (Object.keys(errors).length || !name.success || !user.success || !email.success)
     return { ok: false, errors };
-  return { ok: true, data: { displayName: name.data, username: user.data, phone: phone.e164 } };
+  return { ok: true, data: { displayName: name.data, username: user.data, email: email.data } };
 }
 
 export function parseLogin(raw: {
-  country: string;
-  phone: string;
+  email: string;
   password: string;
-}): Parsed<{ phone: string; password: string }> {
+}): Parsed<{ email: string; password: string }> {
   const errors: Errors = {};
-  const phone = phoneToE164(raw.country, raw.phone);
-  if (phone.error) errors.phone = phone.error;
+  const email = emailSchema.safeParse(raw.email);
+  if (!email.success)
+    errors.email = raw.email.trim() ? email.error.issues[0].message : "Enter your email address.";
   if (!raw.password) errors.password = "Enter your password.";
-  if (Object.keys(errors).length || !phone.e164) return { ok: false, errors };
-  return { ok: true, data: { phone: phone.e164, password: raw.password } };
+  if (Object.keys(errors).length || !email.success) return { ok: false, errors };
+  return { ok: true, data: { email: email.data, password: raw.password } };
 }
 
 export const setPasswordSchema = z
@@ -92,7 +94,7 @@ export const setPasswordSchema = z
 
 /** Cookie that carries sign-up details between steps (httpOnly; never put in the URL). */
 export const pendingSignupSchema = z.object({
-  phone: z.string().regex(/^\+[1-9]\d{7,14}$/),
+  email: emailSchema,
   displayName: displayNameSchema,
   username: usernameSchema,
 });

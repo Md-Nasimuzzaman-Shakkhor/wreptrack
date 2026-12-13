@@ -74,11 +74,6 @@ export function PrivacyForm() {
           label="Let members of my gym find me"
           help="Others at your gym can discover your username."
         />
-        <Toggle
-          name="phoneDiscoverable"
-          label="Let people find me by my exact phone number"
-          help="Your number is never shown, only matched. Off by default."
-        />
       </div>
       <SubmitButton pendingLabel="Finishing…">Finish &amp; enter WRepTrack</SubmitButton>
     </form>

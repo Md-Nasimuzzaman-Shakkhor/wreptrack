@@ -41,13 +41,12 @@ create type gym_status        as enum ('pending', 'verified', 'rejected');
 | weights_visibility      | visibility_level default 'private'         | friends never auto-see weights                    |
 | charts_visibility       | visibility_level default 'private'         |                                                   |
 | gym_discoverable        | boolean default false                      |                                                   |
-| phone_discoverable      | boolean default false                      |                                                   |
 | onboarding_completed_at | timestamptz null                           |                                                   |
 | account_status          | account_status default 'active'            | **admin-only column**                             |
 | is_test_account         | boolean default false                      | **admin-only column**                             |
 | created_at / updated_at | timestamptz                                |                                                   |
 
-Phone numbers are **not** stored here; Supabase keeps them in `auth.users.phone` (+ `phone_confirmed_at`).
+Email addresses are **not** stored here; Supabase keeps them in `auth.users.email` (+ `email_confirmed_at`). `phone_discoverable` was removed in migration 6.
 A trigger on `auth.users` insert creates the profile row from sign-up metadata.
 
 ### gyms
@@ -134,7 +133,6 @@ id, page_key, text, is_active. (The app ships the same set in `src/content/motiv
 | `can_view(owner uuid, level visibility_level)`           | bool       | owner, or public, or friends-and-friend                                                                    |
 | `verified_member_count()`                                | bigint     | **community counter**, see below                                                                           |
 | `search_members(q text)`                                 | setof card | username / WRepCheck ID / discoverable gym members; card = id, username, display_name, avatar_path, wrepcheck_id |
-| `find_member_by_phone(e164 text)`                        | card       | exact match, target opted in, rate-limited (10/hour)                                                       |
 | `friend_feed(since date)`                                | rows       | completed sessions of friends where activity visible                                                       |
 | `weekly_leaderboard(week_start date)`                    | rows       | self + friends whose activity is visible; consistency formula                                              |
 | `exercise_history(owner uuid, exercise uuid, from date)` | rows       | respects charts/weights visibility                                                                         |
@@ -153,7 +151,7 @@ as $$
   select count(*)
   from public.profiles p
   join auth.users u on u.id = p.id
-  where u.phone_confirmed_at is not null
+  where u.email_confirmed_at is not null
     and u.deleted_at is null
     and p.onboarding_completed_at is not null
     and p.account_status = 'active'
@@ -184,7 +182,7 @@ grant execute on function public.verified_member_count() to anon, authenticated;
 | app_admins, rate_limit_events         | none (definer functions only)                                                | —                                             | —                                              | —                                  |
 
 Column-level privileges on `profiles`: `revoke update on profiles from authenticated; grant update (username, display_name, avatar_path, weight_unit, weekly_target, *_visibility, gym_discoverable, phone_discoverable) on profiles to authenticated;`
-`onboarding_completed_at` is set by a definer function that checks phone confirmation + required fields.
+`onboarding_completed_at` is set by a definer function that checks email confirmation + required fields.
 
 ## Storage
 
@@ -201,3 +199,5 @@ Images are resized to 512 px WebP in the browser before upload.
 | `..000002_service_role_grants` | `service_role` (server-only secret key) gets table access + default privileges for future tables. `anon`/`authenticated` unchanged. |
 | `..000003_fix_gym_policy_recursion` | `can_join_gym(uuid)` (SECURITY DEFINER, `search_path=''`, EXECUTE only for `authenticated`) replaces the cross-table check in the membership insert/update policies. |
 | `..000004_security_hardening` | Case-insensitive `is_username_available`; rejected gyms not joinable; `complete_onboarding` requires `account_status = 'active'`; trigger `profiles_guard_identity` (reserved usernames, no blanking username/display name after onboarding); trigger `gyms_limit_pending` (max 3 pending gyms per user, error 54000); gym name+city unique index now ignores `rejected` gyms. |
+| `..000005_rename_replog_to_wrepcheck` | `replog_id` → `wrepcheck_id`, prefix `WRC-`. |
+| `..000006_email_sign_in` | `complete_onboarding` checks `email_confirmed_at` (was phone); column `phone_discoverable` dropped. |

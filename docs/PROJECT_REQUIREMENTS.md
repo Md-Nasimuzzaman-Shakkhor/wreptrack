@@ -20,14 +20,14 @@ Not in MVP: sets, reps, rest timers, AI coaching, calories, meals, volume.
 
 ## Accounts [07]
 
-Display name, unique username, unique verified phone (OTP), password, gym, optional avatar, weight unit (kg/lb).
-Onboarding: details → OTP → password → gym (join or request) → avatar → split → weekly goal → Home.
-Phone never shown publicly. Discovery: username, WRepCheck ID, gym (if discoverable), exact phone (if opted in).
+Display name, unique username, unique verified email (code), password, gym, optional avatar, weight unit (kg/lb).
+Onboarding: details → email code → password → gym (join or request) → avatar → split → weekly goal → Home.
+Email never shown publicly. Discovery: username, WRepCheck ID, gym (if discoverable). Phone sign-in and phone lookup are out of scope for now.
 
 ## Community count [08, 20] — mandatory
 
 Shared header badge "1,284 MEMBERS" on Home, Workout, Progress, Friends, Profile, exercise detail; compact on mobile.
-Counts unique accounts that are phone-verified, onboarded, active, not deleted, not test. Secure aggregate function,
+Counts unique accounts that are email-verified, onboarded, active, not deleted, not test. Secure aggregate function,
 ~5 min server cache, no fake numbers on failure. Future counters (gym, friends, monthly) designed for but not built.
 
 ## Gyms [09]
@@ -69,14 +69,14 @@ training days, consistency, most frequent workout, increased/unchanged/reduced e
 
 ## Friends [16]
 
-Search (username, WRepCheck ID, gym, opt-in phone), requests accept/reject/remove, friend profile by permission,
+Search (username, WRepCheck ID, gym), requests accept/reject/remove, friend profile by permission,
 daily activity feed ("RAHIM — BACK + BICEPS — COMPLETED TODAY"), same-exercise comparison, weekly consistency
-leaderboard, granular privacy (profile, activity, weights, charts, gym discoverability, phone discovery) enforced by RLS.
+leaderboard, granular privacy (profile, activity, weights, charts, gym discoverability) enforced by RLS.
 
 ## Profile & settings [17]
 
 Show profile, WRepCheck ID, gym, joined date, split, target, unit. Edit profile/photo/gym/routine/goal/unit/privacy,
-change password, phone verified status, data export, account deletion, logout.
+change password, email verified status, data export, account deletion, logout.
 
 ## Mobile & PWA [18, 23]
 
@@ -86,7 +86,7 @@ Fast on slow networks, accessible, reduced motion.
 
 ## Security [22]
 
-Supabase Auth + OTP, RLS everywhere, server validation, private phones, secure uploads (type/size), rate limiting,
+Supabase Auth + email code, RLS everywhere, server validation, private emails, secure uploads (type/size), rate limiting,
 backups, export, deletion, admin authorisation, no service-role key in the browser, `.env.example` only.
 
 ## Process [24–28]

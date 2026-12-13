@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { FormError, PhoneField, SubmitButton, TextField, initialFormState } from "@/components/forms/fields";
+import { FormError, SubmitButton, TextField, initialFormState } from "@/components/forms/fields";
 import { login } from "../actions";
 
 export function LoginForm() {
@@ -11,7 +11,19 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-4" noValidate>
       <FormError message={state.error} />
-      <PhoneField error={state.fieldErrors?.phone} defaultCountry={v.country} defaultValue={v.phone} />
+      <TextField
+        label="Email"
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        defaultValue={v.email}
+        error={state.fieldErrors?.email}
+        maxLength={254}
+        required
+      />
       <TextField
         label="Password"
         name="password"

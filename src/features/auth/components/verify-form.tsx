@@ -6,7 +6,7 @@ import { resendOtp, verifyOtp } from "../actions";
 
 const COOLDOWN = 60;
 
-export function VerifyForm({ maskedPhone }: { maskedPhone: string }) {
+export function VerifyForm({ maskedEmail }: { maskedEmail: string }) {
   const [state, action] = useActionState(verifyOtp, initialFormState);
   const [seconds, setSeconds] = useState(COOLDOWN);
   const [resendMsg, setResendMsg] = useState<string | null>(null);
@@ -21,7 +21,8 @@ export function VerifyForm({ maskedPhone }: { maskedPhone: string }) {
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-steel">
-        Enter the 6-digit code we sent to <span className="font-semibold text-titanium">{maskedPhone}</span>.
+        Enter the code we emailed to <span className="font-semibold text-titanium">{maskedEmail}</span>. It
+        can take a minute; check spam or promotions too.
       </p>
       <form action={action} className="space-y-4" noValidate>
         <FormError message={state.error} />
@@ -31,7 +32,7 @@ export function VerifyForm({ maskedPhone }: { maskedPhone: string }) {
           inputMode="numeric"
           autoComplete="one-time-code"
           pattern="[0-9]*"
-          maxLength={6}
+          maxLength={8}
           placeholder="••••••"
           className="text-center font-numeric text-3xl tracking-[0.5em]"
           error={state.fieldErrors?.code}
@@ -59,7 +60,7 @@ export function VerifyForm({ maskedPhone }: { maskedPhone: string }) {
           href="/register"
           className="min-h-11 content-center text-steel underline underline-offset-4 hover:text-platinum"
         >
-          Wrong number?
+          Wrong email?
         </a>
       </div>
       {resendMsg && (

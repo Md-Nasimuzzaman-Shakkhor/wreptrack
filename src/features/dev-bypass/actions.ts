@@ -9,17 +9,15 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { isDevBypassEnabled, isLocalHost } from "./guard";
 
-// Fictional 555-01xx numbers and a reserved .test domain: they can never belong to a real person.
+// The reserved .test domain can never belong to a real person (and can never receive email).
 const TESTERS = {
   "1": {
     email: "dev-tester-1@wreptrack.test",
-    phone: "+15555550101",
     username: "dev_tester_1",
     name: "Dev Tester One",
   },
   "2": {
     email: "dev-tester-2@wreptrack.test",
-    phone: "+15555550102",
     username: "dev_tester_2",
     name: "Dev Tester Two",
   },
@@ -43,8 +41,6 @@ export async function devLogin(_prev: FormState, formData: FormData): Promise<Fo
     email: t.email,
     password,
     email_confirm: true,
-    phone: t.phone,
-    phone_confirm: true,
   });
   if (created.data.user) {
     userId = created.data.user.id;
@@ -65,8 +61,6 @@ export async function devLogin(_prev: FormState, formData: FormData): Promise<Fo
     }
     const { error } = await admin.auth.admin.updateUserById(userId, {
       password,
-      phone: t.phone,
-      phone_confirm: true,
       email_confirm: true,
     });
     if (error)

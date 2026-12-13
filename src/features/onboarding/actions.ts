@@ -154,7 +154,6 @@ export async function finishOnboarding(_prev: FormState, formData: FormData): Pr
     weightsVisibility: str(formData, "weightsVisibility"),
     chartsVisibility: str(formData, "chartsVisibility"),
     gymDiscoverable: formData.get("gymDiscoverable") === "on",
-    phoneDiscoverable: formData.get("phoneDiscoverable") === "on",
   });
   if (!parsed.success) return { ok: false, error: "Check your privacy choices." };
 
@@ -167,7 +166,6 @@ export async function finishOnboarding(_prev: FormState, formData: FormData): Pr
       weights_visibility: p.weightsVisibility,
       charts_visibility: p.chartsVisibility,
       gym_discoverable: p.gymDiscoverable,
-      phone_discoverable: p.phoneDiscoverable,
     })
     .eq("id", uid);
   if (error) return { ok: false, error: "We couldn't save your privacy settings. Please try again." };

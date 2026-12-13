@@ -4,7 +4,7 @@
 | ----- | ------------------------------------------- | -------------------------------------------- |
 | 0     | Planning & documentation                    | ✅ Done 2026-12-14                           |
 | 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review   |
-| 2     | Authentication & onboarding                 | 🟢 Done and tested with the dev login · real SMS sign-up not yet tested |
+| 2     | Authentication & onboarding                 | 🟢 Done (email sign-in since 2026-12-14); real email-code sign-up to be verified by the owner |
 | 3     | Gym & workout management                    | ⏳                                           |
 | 4     | Exercise library (72 illustrated exercises) | ⏳                                           |
 | 5     | Workout logging                             | ⏳                                           |
@@ -67,3 +67,5 @@ Verified on the live DB (read-only queries): RLS enabled on `profiles`, `gyms`, 
 Bugs found and fixed during the test: policy loop between gyms and gym_memberships (migration 3), `upsert` rewriting `user_id` (code), `service_role` had no table grants (migration 2), Supabase `Date.now()` vs Next prerender (`await io()` in the server client), case-sensitive username check (migration 4), no logout during onboarding (added).
 Security review (subagent) findings handled in migration 4 + code; open items are in docs/SECURITY_NOTES.md → "Open items after Phase 2".
 **Still not tested:** real SMS code sign-up (Phone provider is off; needs an SMS provider). The dev login stands in for it. Playwright e2e and Lighthouse have not been run.
+
+**Update (switch to email sign-in, 2026-12-14)**: phone replaced by email + code + password everywhere (migration 6, schemas, actions, forms, profile, privacy step, dev login, docs). 49 tests pass. Real email delivery still needs the Supabase email templates to include `{{ .Token }}` (docs/SUPABASE_SETUP.md §4).

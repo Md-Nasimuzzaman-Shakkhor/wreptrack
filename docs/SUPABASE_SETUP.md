@@ -26,11 +26,11 @@ npx supabase db push --remote
 This CLI version (3.x) targets a local database by default, so `--remote` is required for your hosted project. Read-only SQL checks: `npx supabase db query --remote --read-only "select ..."`.
 Applies `supabase/migrations/*.sql` (tables, security policies, avatar storage).
 
-## 4. Phone sign-in (dashboard → Authentication)
-- **Sign In / Providers → Phone:** enable it.
-- **For development**, add a *test phone number* with a fixed code (Phone provider settings → "Test Phone Numbers and OTPs"), e.g. your own number with code `123456`. No SMS is sent or paid for.
-- **For real SMS** (production), choose a provider (e.g. Twilio Verify) and add its credentials in that same panel. Credentials go in the Supabase dashboard only.
-- **Attack protection:** keep rate limits at their defaults.
+## 4. Email sign-in (dashboard → Authentication)
+- **Sign In / Providers → Email** is on by default with "Confirm email" enabled. Leave it on.
+- **Email templates** ("Confirm signup" and "Magic Link"): the default emails contain a LINK, not a code. WRepTrack asks for a code, so both templates must include `{{ .Token }}`, e.g. `Your WRepTrack code: {{ .Token }}`. (Can also be pushed with `supabase config push`.)
+- **Code length:** Authentication → Email → "Email OTP Length" = 6 (the app accepts 6-8).
+- **Sending limits:** the built-in mailer only emails your own team's addresses and is capped at a few emails per hour. Before real users: add custom SMTP (Authentication → SMTP Settings; e.g. Resend/Brevo) so any address can receive codes.
 
 ## 5. Generate typed database code (after db push)
 ```
@@ -43,7 +43,7 @@ npm run dev
 ```
 
 ## 7. Dev login bypass (test phase only)
-Lets you sign in without an SMS code on your own computer.
+Lets you sign in without an email code on your own computer.
 1. Dashboard → **Project Settings → API Keys** → copy the **secret** key (starts `sb_secret_`). Treat it like a password.
 2. Paste it into `.env.local` as `SUPABASE_SERVICE_ROLE_KEY=...` (never into chat, never committed).
 3. `.env.local` must contain `DEV_BYPASS_LOGIN=true`, then restart `npm run dev`.

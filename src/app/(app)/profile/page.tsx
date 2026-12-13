@@ -44,7 +44,7 @@ async function ProfileCard() {
           <p className="truncate text-sm text-steel">@{profile.username}</p>
           <p className="mt-1 inline-flex items-center gap-1 text-xs text-titanium">
             <BadgeCheck className="size-4" aria-hidden />{" "}
-            {user?.phone_confirmed_at ? "Phone verified" : "Phone not verified"}
+            {user?.email_confirmed_at ? "Email verified" : "Email not verified"}
           </p>
         </div>
       </div>

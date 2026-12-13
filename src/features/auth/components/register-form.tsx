@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { FormError, PhoneField, SubmitButton, TextField, initialFormState } from "@/components/forms/fields";
+import { FormError, SubmitButton, TextField, initialFormState } from "@/components/forms/fields";
 import { startRegistration } from "../actions";
 
 export function RegisterForm() {
@@ -32,11 +32,20 @@ export function RegisterForm() {
         maxLength={20}
         required
       />
-      <PhoneField error={state.fieldErrors?.phone} defaultCountry={v.country} defaultValue={v.phone} />
-      <p className="text-xs leading-relaxed text-steel">
-        We text you a 6-digit code to confirm the number is yours. Your number is never shown to other
-        members.
-      </p>
+      <TextField
+        label="Email"
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        spellCheck={false}
+        defaultValue={v.email}
+        error={state.fieldErrors?.email}
+        hint="We email you a code to confirm the address is yours. Your email is never shown to other members."
+        maxLength={254}
+        required
+      />
       <SubmitButton pendingLabel="Sending code…">Send code</SubmitButton>
       <p className="text-center text-sm text-steel">
         Already a member?{" "}

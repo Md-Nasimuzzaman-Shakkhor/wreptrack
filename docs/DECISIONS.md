@@ -82,3 +82,9 @@ Caveat: the test users live in the same Supabase project that will go live, so t
 - **Next 16 + Supabase**: Supabase reads the time inside auth calls; after `cookies()` Next requires `await io()` first (done once in `createClient`).
 - **Usernames** are compared with `lower(...)` in SQL; the citext operator is not found when `search_path = ''`.
 - **CLI**: this Supabase CLI version targets a local DB unless `--remote` is given. Our only project is labelled "production" even while we test, so every migration is applied to it deliberately and previewed with `--dry-run` first.
+
+### 2026-12-14 · Sign-in by EMAIL instead of phone (supersedes the phone decisions above)
+Owner decision. Why: SMS needs a paid provider and per-message cost; email is free, works with Gmail and any provider, and Supabase email auth is built in.
+Flow is unchanged in shape: details → emailed code (`signInWithOtp({email})` / `verifyOtp(type: "email")`) → password → onboarding. Login is email + password. An email that already has a finished account just signs in.
+Consequences: `complete_onboarding()` and the member-count rule use `email_confirmed_at`; `phone_discoverable` and phone lookup removed; the privacy step has one fewer toggle. Phone can return later as an optional extra (needs an SMS provider).
+Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` as one inbox but Supabase sees different addresses; built-in mailer only reaches team addresses (custom SMTP needed before launch).

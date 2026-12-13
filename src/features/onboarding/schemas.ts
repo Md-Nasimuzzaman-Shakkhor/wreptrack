@@ -28,7 +28,6 @@ export const privacySchema = z.object({
   weightsVisibility: visibility,
   chartsVisibility: visibility,
   gymDiscoverable: z.boolean(),
-  phoneDiscoverable: z.boolean(),
 });
 
 export const uuidSchema = z.uuid();

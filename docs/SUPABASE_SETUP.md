@@ -28,9 +28,15 @@ Applies `supabase/migrations/*.sql` (tables, security policies, avatar storage).
 
 ## 4. Email sign-in (dashboard → Authentication)
 - **Sign In / Providers → Email** is on by default with "Confirm email" enabled. Leave it on.
-- **Email templates** ("Confirm signup" and "Magic Link"): the default emails contain a LINK, not a code. WRepTrack asks for a code, so both templates must include `{{ .Token }}`, e.g. `Your WRepTrack code: {{ .Token }}`. (Can also be pushed with `supabase config push`.)
-- **Code length:** Authentication → Email → "Email OTP Length" = 6 (the app accepts 6-8).
-- **Sending limits:** the built-in mailer only emails your own team's addresses and is capped at a few emails per hour. Before real users: add custom SMTP (Authentication → SMTP Settings; e.g. Resend/Brevo) so any address can receive codes.
+- **The built-in mailer cannot send codes.** On the free plan with Supabase's default email service: (a) the emails are fixed links, not codes, so the code screen cannot be used; (b) only your own team's addresses receive mail; (c) it is capped at a few emails per hour. Editing templates through the API is refused ("not available for free tier projects using the default email provider").
+- **Fix = custom SMTP** (Authentication → **SMTP Settings** → Enable custom SMTP). It is free and unlocks templates and any recipient.
+  - For testing: Gmail. Host `smtp.gmail.com`, port `465`, username = your Gmail address, password = a Google **App Password** (Google account → Security → 2-Step Verification must be on → App passwords). Sender email = the same Gmail, sender name = `WRepTrack`. About 500 emails/day, fine for development.
+  - For launch: a transactional service (e.g. Resend or Brevo) with your own domain, so mail is not sent "from a Gmail address".
+  - The password goes only into the Supabase dashboard form. Never into chat, never into the repo.
+- **After SMTP is on**, push the code-showing templates and the 6-digit length (they live in `ops/supabase-auth/`, a deliberately tiny config that touches nothing else):
+  `npx supabase config diff --remote=<project-ref> --workdir ops/supabase-auth` then `npx supabase config push --remote=<project-ref> --workdir ops/supabase-auth`
+  (Never push the full `supabase/config.jsonc` to the hosted project: its local defaults would overwrite hosted settings.)
+- The app accepts 6-8 digit codes, so the length setting is optional.
 
 ## 5. Generate typed database code (after db push)
 ```

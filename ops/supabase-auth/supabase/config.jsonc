@@ -1,0 +1,24 @@
+{
+  // Ops file: the ONLY remote auth settings WRepTrack manages from code.
+  // Never push the full supabase/config.jsonc to the hosted project: its local defaults would overwrite hosted settings.
+  // Preview:  npx supabase config diff --remote=<project-ref> --workdir ops/supabase-auth
+  // Apply:    npx supabase config push --remote=<project-ref> --workdir ops/supabase-auth
+  "project_id": "wreptrack",
+  "auth": {
+    "email": {
+      // The app accepts 6-8 digits; 6 is easiest to type.
+      "otp_length": 6,
+      // Emails must show the CODE ({{ .Token }}), not a link, so sign-up works inside the installed app.
+      "template": {
+        "confirmation": {
+          "subject": "Your WRepTrack code",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "magic_link": {
+          "subject": "Your WRepTrack sign-in code",
+          "content_path": "./supabase/templates/magic_link.html"
+        }
+      }
+    }
+  }
+}

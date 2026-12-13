@@ -69,3 +69,4 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 **Still not tested:** real SMS code sign-up (Phone provider is off; needs an SMS provider). The dev login stands in for it. Playwright e2e and Lighthouse have not been run.
 
 **Update (switch to email sign-in, 2026-12-14)**: phone replaced by email + code + password everywhere (migration 6, schemas, actions, forms, profile, privacy step, dev login, docs). 49 tests pass. Real email delivery still needs the Supabase email templates to include `{{ .Token }}` (docs/SUPABASE_SETUP.md §4).
+**Blocked for real email codes:** the free-plan default mailer sends links, not codes, and only reaches team addresses. Needs custom SMTP (docs/SUPABASE_SETUP.md §4); templates are ready in `ops/supabase-auth/`. Until then the dev login is the way in.

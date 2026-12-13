@@ -1,6 +1,6 @@
 # CLAUDE.md — WRepTrack project memory
 
-WRepTrack is a mobile-first social strength-tracking web app (PWA). It is **a Signature Tech product**.
+WRepTrack is a mobile-first social strength-tracking web app (PWA). It is **a Signature7 Tech product**.
 Slogan: **BUILT UNDER PRESSURE.** Tagline: **TRACK EVERY LIFT. OWN EVERY MILESTONE.**
 
 The product owner is a CSE student learning professional engineering: explain important decisions in plain language.

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** Signature Tech's mark: a single pen stroke forming an "S", underlined like a signature. */
+/** Signature7 Tech's mark: a single pen stroke forming an "S", underlined like a signature. */
 export function SignatureMark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 28 20" className={cn("h-4 w-auto", className)} aria-hidden fill="none">
@@ -23,7 +23,7 @@ export function SignatureMark({ className }: { className?: string }) {
 
 type LockupProps = {
   className?: string;
-  /** full: "A SIGNATURE TECH PRODUCT" · compact: "SIGNATURE TECH" · stacked: two lines for footers/reports */
+  /** full: "A SIGNATURE7 TECH PRODUCT" · compact: "SIGNATURE7 TECH" · stacked: two lines for footers/reports */
   variant?: "full" | "compact" | "stacked";
 };
 
@@ -35,7 +35,7 @@ export function SignatureTechLockup({ className, variant = "full" }: LockupProps
         <SignatureMark className="h-7 text-titanium" />
         <span className="flex flex-col gap-1">
           <span className="label-caps text-[0.625rem]">A product of</span>
-          <span className="font-heading text-lg tracking-[0.16em] text-platinum">Signature Tech</span>
+          <span className="font-heading text-lg tracking-[0.16em] text-platinum">Signature7 Tech</span>
         </span>
       </span>
     );
@@ -44,7 +44,7 @@ export function SignatureTechLockup({ className, variant = "full" }: LockupProps
     <span className={cn("inline-flex items-center gap-1.5 text-steel", className)}>
       <SignatureMark className="h-3.5 text-titanium" />
       <span className="label-caps text-[0.625rem] leading-none tracking-[0.18em] whitespace-nowrap">
-        {variant === "full" ? "A Signature Tech Product" : "Signature Tech"}
+        {variant === "full" ? "A Signature7 Tech Product" : "Signature7 Tech"}
       </span>
     </span>
   );

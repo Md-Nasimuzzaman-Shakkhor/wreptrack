@@ -12,10 +12,10 @@ Not in MVP: sets, reps, rest timers, AI coaching, calories, meals, volume.
 
 ## Branding [03–05, 21]
 
-- WRepTrack is the primary identity; "A Signature Tech Product" attribution visible on landing, auth, onboarding,
+- WRepTrack is the primary identity; "A Signature7 Tech Product" attribution visible on landing, auth, onboarding,
   sidebar, mobile header, all main sections, exercise detail, reports, profile, footer, share cards.
 - Monochrome palette (Obsidian, Carbon, Gunmetal, Steel, Titanium, Platinum). Anton / Bebas Neue / Teko / Inter.
-- Wordmark, WR barbell monogram, app icon, favicon, Signature Tech lockup.
+- Wordmark, WR barbell monogram, app icon, favicon, Signature7 Tech lockup.
 - Centralised motivational messages; one restrained, page-specific line per main page.
 
 ## Accounts [07]

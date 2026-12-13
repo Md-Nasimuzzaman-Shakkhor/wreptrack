@@ -1,7 +1,7 @@
 # WRepTrack
 
 **TRACK EVERY LIFT. OWN EVERY MILESTONE.**
-_WRepTrack — A Signature Tech Product._
+_WRepTrack — A Signature7 Tech Product._
 
 A mobile-first social strength tracker: pick today's workout, pick an exercise, enter the heaviest weight you lifted,
 save, and watch your strength climb. Connect with gym friends, share sessions, and stay consistent.
@@ -34,4 +34,4 @@ npm run dev
 
 ---
 
-BUILT UNDER PRESSURE. © Signature Tech.
+BUILT UNDER PRESSURE. © Signature7 Tech.

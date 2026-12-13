@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 // Basic install metadata. Offline behaviour (service worker, draft sync) arrives in Phase 10.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "WRepTrack — A Signature Tech Product",
+    name: "WRepTrack — A Signature7 Tech Product",
     short_name: "WRepTrack",
     description: "Track every lift. Own every milestone.",
     start_url: "/home",

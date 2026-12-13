@@ -21,8 +21,8 @@
 **Built**
 - Next.js 16.5 + React 19 + TypeScript strict + Tailwind 4 + shadcn/ui (restyled), Prettier, Vitest + RTL, Playwright config.
 - Design tokens (six-colour monochrome palette, fonts via `next/font`, steel grain, cut-corner / bracket utilities) in `src/app/globals.css`.
-- Brand: WR barbell monogram (+ compact variant), WREPTRACK wordmark, Signature Tech lockup/mark, favicon, Apple icon, PWA icons (incl. maskable), `manifest.ts`, centralised motivation copy (`src/content/motivation.ts`).
-- Landing page (hero + phone preview, 5-step loop, features, philosophy, privacy, CTA, footer with Signature Tech).
+- Brand: WR barbell monogram (+ compact variant), WREPTRACK wordmark, Signature7 Tech lockup/mark, favicon, Apple icon, PWA icons (incl. maskable), `manifest.ts`, centralised motivation copy (`src/content/motivation.ts`).
+- Landing page (hero + phone preview, 5-step loop, features, philosophy, privacy, CTA, footer with Signature7 Tech).
 - Shared authenticated shell `(app)/layout.tsx`: one `AppHeader` with the community-count slot, desktop sidebar, mobile bottom nav.
 - Section shells: Home, Workout, Progress, Friends, Profile (honest empty states, page-specific motivation lines); Login/Register shells (no forms yet).
 - `.claude/`: 4 read-only subagents, 6 skills, Prettier-on-edit hook, dev-server launch config.

@@ -17,7 +17,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <footer className="hidden border-t border-gunmetal/70 px-8 py-4 text-xs text-steel lg:block">
-          WRepTrack — A Signature Tech Product. · Built with discipline by Signature Tech.
+          WRepTrack — A Signature7 Tech Product. · Built with discipline by Signature7 Tech.
         </footer>
       </div>
       <BottomNav />

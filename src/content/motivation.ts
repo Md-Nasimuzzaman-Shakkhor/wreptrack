@@ -44,9 +44,9 @@ export function pickRotatingMotivation(seed: number): string {
 
 export const BRAND = {
   product: "WRepTrack",
-  company: "Signature Tech",
+  company: "Signature7 Tech",
   slogan: "BUILT UNDER PRESSURE.",
   tagline: "TRACK EVERY LIFT. OWN EVERY MILESTONE.",
-  attribution: "A SIGNATURE TECH PRODUCT",
-  attributionLong: "WRepTrack — A Signature Tech Product.",
+  attribution: "A SIGNATURE7 TECH PRODUCT",
+  attributionLong: "WRepTrack — A Signature7 Tech Product.",
 } as const;

@@ -14,10 +14,10 @@ export const metadata: Metadata = {
     template: "%s · WRepTrack",
   },
   description:
-    "WRepTrack remembers the heaviest weight you lift on every exercise and shows your strength climbing over time. A Signature Tech product.",
+    "WRepTrack remembers the heaviest weight you lift on every exercise and shows your strength climbing over time. A Signature7 Tech product.",
   applicationName: "WRepTrack",
-  authors: [{ name: "Signature Tech" }],
-  creator: "Signature Tech",
+  authors: [{ name: "Signature7 Tech" }],
+  creator: "Signature7 Tech",
   appleWebApp: { capable: true, title: "WRepTrack", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
 };

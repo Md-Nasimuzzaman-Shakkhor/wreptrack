@@ -54,13 +54,13 @@ Contrast: body text Platinum or Titanium on Obsidian/Carbon (≥ 7:1); Steel onl
 - Wordmark "WREPTRACK" in condensed heavy caps with metal gradient; the "W" and "R" bridged by a barbell bar.
 - WR monogram: W and R sharing a central vertical, a horizontal barbell bar with two plates crossing it.
 - App icon (maskable 512/192), favicon (32/16 simplified monogram), Apple touch icon.
-- Signature Tech lockup: "A SIGNATURE TECH PRODUCT" — small Inter caps with a thin signature-style stroke mark.
+- Signature7 Tech lockup: "A SIGNATURE7 TECH PRODUCT" — small Inter caps with a thin signature-style stroke mark.
 
 ## Layout
 
 - Mobile (< 1024 px): sticky 56 px header (monogram · counter · bell · avatar), content, fixed 64 px bottom nav
   (Home · Workout · Progress · Friends · Profile) with safe-area padding.
-- Desktop (≥ 1024 px): 248 px left sidebar (wordmark, nav, Signature Tech lockup), top header with counter at right.
+- Desktop (≥ 1024 px): 248 px left sidebar (wordmark, nav, Signature7 Tech lockup), top header with counter at right.
 - Max content width 1200 px; 16 px mobile gutters, 32 px desktop.
 
 ## Motion

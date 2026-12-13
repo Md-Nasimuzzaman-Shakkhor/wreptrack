@@ -53,7 +53,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-gunmetal/60">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-steel sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span>© Signature Tech. {BRAND.attributionLong}</span>
+          <span>© Signature7 Tech. {BRAND.attributionLong}</span>
           <span className="font-heading text-sm tracking-[0.18em] text-titanium">{BRAND.slogan}</span>
         </div>
       </div>

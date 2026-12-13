@@ -118,3 +118,9 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 - **No exercise art for custom exercises.** They show the steel muscle tile; no pretend artwork.
 - **Descriptions are stored in the database** (migration 9), written in original wording, <= 300 characters, no medical or load claims.
 - **Browser layout checks use Playwright with the system Edge** (`channel: "msedge"`) so nothing is downloaded. Hidden/off-screen iframes must not be used for layout checks (streamed content never arrives there).
+
+### 2026-12-14 · Real email codes are live (Gmail SMTP)
+
+- Supabase custom SMTP is on, sending through a personal Gmail with an App Password (typed only into the Supabase dashboard; never stored in the repo). The 6-digit code length and code-style templates in `ops/supabase-auth/` are pushed. Verified by the owner: a real code email arrived and registration worked.
+- A university (Workspace) account was tried first and failed ("Error sending confirmation email"): such accounts often block App Passwords and can be closed after graduation.
+- **Before launch:** switch to a sending service on the project's own domain (Resend or Brevo); Gmail allows about 500 emails a day and mail can land in spam. Keep the Supabase hourly email limit raised only as far as needed.

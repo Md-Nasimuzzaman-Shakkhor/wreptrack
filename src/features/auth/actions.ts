@@ -44,18 +44,18 @@ export async function startRegistration(_prev: FormState, formData: FormData): P
     phone: parsed.data.phone,
     options: { channel: "sms", shouldCreateUser: true },
   });
-  if (error) return { ok: false, error: smsError(error.message, error.status), values };
+  if (error) return { ok: false, error: smsError(error), values };
 
   await setPendingSignup(parsed.data);
   redirect("/register/verify");
 }
 
-function smsError(message: string, status?: number): string {
-  if (status === 429 || /rate|too many|seconds/i.test(message))
+function smsError(error: { message: string; status?: number; code?: string }): string {
+  // Server-side diagnostics only: error code and status, never the phone number or the user's input.
+  console.error("[auth] SMS send failed:", { code: error.code, status: error.status });
+  if (error.status === 429 || /rate|too many|seconds/i.test(error.message))
     return "Too many attempts. Wait a minute, then try again.";
-  if (/sms|provider|twilio/i.test(message))
-    return "We couldn't send the code right now. Please try again shortly.";
-  return "Something went wrong. Please try again.";
+  return "We couldn't send the code right now. Please try again shortly.";
 }
 
 /** Step 2 — verify the SMS code. A verified session now exists. */
@@ -94,7 +94,7 @@ export async function resendOtp(): Promise<FormState> {
     phone: pending.phone,
     options: { channel: "sms", shouldCreateUser: true },
   });
-  if (error) return { ok: false, error: smsError(error.message, error.status) };
+  if (error) return { ok: false, error: smsError(error) };
   return { ok: true, error: undefined };
 }
 

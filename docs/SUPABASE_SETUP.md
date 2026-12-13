@@ -41,3 +41,10 @@ npx supabase gen types --remote --lang typescript --schema public > src/lib/supa
 ```
 npm run dev
 ```
+
+## 7. Dev login bypass (test phase only)
+Lets you sign in without an SMS code on your own computer.
+1. Dashboard → **Project Settings → API Keys** → copy the **secret** key (starts `sb_secret_`). Treat it like a password.
+2. Paste it into `.env.local` as `SUPABASE_SERVICE_ROLE_KEY=...` (never into chat, never committed).
+3. `.env.local` must contain `DEV_BYPASS_LOGIN=true`, then restart `npm run dev`.
+4. `/login` shows **Dev tester 1 / 2** buttons. Remove all of this before launch (see docs/DECISIONS.md).

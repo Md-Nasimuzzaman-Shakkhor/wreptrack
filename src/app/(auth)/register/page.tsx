@@ -1,4 +1,6 @@
 import { MotivationLine } from "@/components/brand/motivation-line";
+import { DevLoginPanel } from "@/features/dev-bypass/components/dev-login-panel"; // DEV-BYPASS
+import { isDevBypassEnabled } from "@/features/dev-bypass/guard"; // DEV-BYPASS
 import { RegisterForm } from "@/features/auth/components/register-form";
 
 export const metadata = { title: "Join WRepTrack" };
@@ -10,6 +12,7 @@ export default function RegisterPage() {
       <h1 className="text-metal font-display text-4xl">Join WRepTrack</h1>
       <MotivationLine page="register" />
       <RegisterForm />
+      {isDevBypassEnabled() && <DevLoginPanel />} {/* DEV-BYPASS */}
     </div>
   );
 }

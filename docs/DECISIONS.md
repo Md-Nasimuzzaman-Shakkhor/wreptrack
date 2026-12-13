@@ -68,3 +68,9 @@ Why: file size and real type (magic bytes) are verified on the server instead of
 
 ### 2026-12-14 · Proxy is an optimistic check; every page verifies again
 Why: Next.js docs say Proxy is not an authorisation layer. `AuthGate` calls `auth.getUser()` (asks the Auth server) behind Suspense.
+
+### 2026-12-14 · Dev login bypass (TEMPORARY — remove before launch)
+Why: SMS needs a paid provider, and testing every screen behind a code is slow.
+How it is locked: works only when ALL are true: `NODE_ENV=development` (`next dev`), `DEV_BYPASS_LOGIN=true` in `.env.local`, not on Vercel, a service key is present, and the request host is localhost. Production builds ignore it. Each login sets a fresh random password, so no permanent known password exists. Test users (`dev-tester-N@wreptrack.test`, fictional +1 555 01xx numbers) are flagged `is_test_account = true`, so they are never counted as members.
+Caveat: the test users live in the same Supabase project that will go live, so they must be deleted before launch.
+**To remove:** (1) delete `src/features/dev-bypass/`; (2) delete the lines marked `DEV-BYPASS` in `src/app/(auth)/login/page.tsx` and `register/page.tsx`; (3) remove `DEV_BYPASS_LOGIN` from `.env.local` / `.env.example`; (4) run in the Supabase SQL editor: `delete from auth.users where email like '%@wreptrack.test';` (profiles and their data cascade); (5) `git grep DEV-BYPASS` must return nothing.

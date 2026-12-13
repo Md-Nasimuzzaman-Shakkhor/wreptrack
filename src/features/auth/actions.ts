@@ -189,5 +189,6 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
 export async function logout() {
   const supabase = await createClient();
   await supabase.auth.signOut();
+  await clearPendingSignup(); // do not leave half-finished sign-up details on a shared device
   redirect("/");
 }

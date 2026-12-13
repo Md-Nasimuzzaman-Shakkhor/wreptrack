@@ -194,3 +194,10 @@ Column-level privileges on `profiles`: `revoke update on profiles from authentic
 | gym-logos | yes                          | admins only                        | ≤ 1 MB                        |
 
 Images are resized to 512 px WebP in the browser before upload.
+
+## Changes after migration 1 (applied to the live project)
+| Migration | What it does |
+| --- | --- |
+| `..000002_service_role_grants` | `service_role` (server-only secret key) gets table access + default privileges for future tables. `anon`/`authenticated` unchanged. |
+| `..000003_fix_gym_policy_recursion` | `can_join_gym(uuid)` (SECURITY DEFINER, `search_path=''`, EXECUTE only for `authenticated`) replaces the cross-table check in the membership insert/update policies. |
+| `..000004_security_hardening` | Case-insensitive `is_username_available`; rejected gyms not joinable; `complete_onboarding` requires `account_status = 'active'`; trigger `profiles_guard_identity` (reserved usernames, no blanking username/display name after onboarding); trigger `gyms_limit_pending` (max 3 pending gyms per user, error 54000); gym name+city unique index now ignores `rejected` gyms. |

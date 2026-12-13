@@ -4,7 +4,7 @@
 | ----- | ------------------------------------------- | -------------------------------------------- |
 | 0     | Planning & documentation                    | ✅ Done 2026-12-14                           |
 | 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review   |
-| 2     | Authentication & onboarding                 | 🟡 DB live; sign-up test waiting on phone auth |
+| 2     | Authentication & onboarding                 | 🟢 Done and tested with the dev login · real SMS sign-up not yet tested |
 | 3     | Gym & workout management                    | ⏳                                           |
 | 4     | Exercise library (72 illustrated exercises) | ⏳                                           |
 | 5     | Workout logging                             | ⏳                                           |
@@ -62,3 +62,8 @@
 **Update (live database)**: project `wreptrack` (ref `pzgjicuorrljpyvewqml`, Tokyo) linked; migration `20261214000001_core_accounts.sql` applied; typed DB code generated into `src/lib/supabase/database.types.ts` and wired into the server client.
 Verified on the live DB (read-only queries): RLS enabled on `profiles`, `gyms`, `gym_memberships`; 11 policies present; `anon` has no table privileges in `public`; `authenticated` can UPDATE only the 11 intended profile columns (admin-only columns, `onboarding_completed_at`, `replog_id`, `id` are not updatable); all definer functions have `search_path=''`; `handle_new_user` is not executable by clients.
 **Blocked:** Phone provider is OFF in Supabase Auth, so no sign-up/OTP test has run. Owner must enable it and add a test number (see `docs/SUPABASE_SETUP.md` §4).
+
+**Update (Phase 2 verified, 2026-12-14)**: tested end to end in the browser with the temporary dev login: login → gym (request + join) → photo upload → goal/unit → privacy → Home → Profile → logout → login again. Data checked in the live DB (profile values, membership, stored avatar, test-account flag). No sideways scroll at 360/375/390/430/768/1440; header gap 18px at 360.
+Bugs found and fixed during the test: policy loop between gyms and gym_memberships (migration 3), `upsert` rewriting `user_id` (code), `service_role` had no table grants (migration 2), Supabase `Date.now()` vs Next prerender (`await io()` in the server client), case-sensitive username check (migration 4), no logout during onboarding (added).
+Security review (subagent) findings handled in migration 4 + code; open items are in docs/SECURITY_NOTES.md → "Open items after Phase 2".
+**Still not tested:** real SMS code sign-up (Phone provider is off; needs an SMS provider). The dev login stands in for it. Playwright e2e and Lighthouse have not been run.

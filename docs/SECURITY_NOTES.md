@@ -55,3 +55,13 @@
 ## Review cadence
 
 Run the `/wrt-security-review` project skill and the DB/security reviewer agent after Phases 2, 5, 7, 9 and before release.
+
+## Open items after Phase 2 (from the independent security review)
+Fixed already: username case check, reserved/blank usernames, gym-name squatting cap, rejected gyms, suspended accounts finishing onboarding, sign-up cookie cleared on logout.
+
+Still open (decided, scheduled):
+1. **SMS pumping / cost abuse** (medium): `startRegistration` and `resendOtp` have no CAPTCHA or per-IP/per-phone throttle, and unverified numbers create `auth.users` rows. Fix before real SMS is switched on (Phase 11, or when the SMS provider is chosen): CAPTCHA, tight Supabase SMS rate limits, restricted country list, periodic purge of unconfirmed users.
+2. **Login brute force** (low): relies on Supabase built-in limits; add CAPTCHA after repeated failures (Phase 11).
+3. **Avatar uploads** (low): the Storage policy allows any object name under the user's own folder. Plan: restrict the name pattern, re-encode server-side, per-user quota (Phase 11). Note: the `avatars` bucket is public and URLs contain the user id, so a private profile's photo is still reachable if its URL is known.
+4. **OTP-only sign-in** (info): anyone who can receive the SMS for a finished account's number is signed in, so the phone number is the root credential. Normal for phone-first apps; documented.
+5. **Dev login bypass** (temporary): cannot run in a production build or off localhost, but it writes into whatever Supabase project `.env.local` points at, and that project is currently labelled "production". Use a separate dev project before real users exist, and remove the bypass before launch (see DECISIONS.md).

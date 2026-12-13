@@ -81,7 +81,14 @@ export async function requestGym(_prev: FormState, formData: FormData): Promise<
     if (error?.code === "23505")
       return {
         ok: false,
-        error: "A gym with this name already exists in that city. Search for it above and join it.",
+        error:
+          "A gym with this name already exists in that city. Search for it above and join it. If it is not listed, it is still awaiting review: try joining a different gym for now.",
+        values: raw,
+      };
+    if (error?.code === "54000")
+      return {
+        ok: false,
+        error: "You already have gyms awaiting review. Join one of the listed gyms for now.",
         values: raw,
       };
     return { ok: false, error: "We couldn't submit the gym. Please try again.", values: raw };

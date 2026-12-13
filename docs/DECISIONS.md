@@ -74,3 +74,11 @@ Why: SMS needs a paid provider, and testing every screen behind a code is slow.
 How it is locked: works only when ALL are true: `NODE_ENV=development` (`next dev`), `DEV_BYPASS_LOGIN=true` in `.env.local`, not on Vercel, a service key is present, and the request host is localhost. Production builds ignore it. Each login sets a fresh random password, so no permanent known password exists. Test users (`dev-tester-N@wreptrack.test`, fictional +1 555 01xx numbers) are flagged `is_test_account = true`, so they are never counted as members.
 Caveat: the test users live in the same Supabase project that will go live, so they must be deleted before launch.
 **To remove:** (1) delete `src/features/dev-bypass/`; (2) delete the lines marked `DEV-BYPASS` in `src/app/(auth)/login/page.tsx` and `register/page.tsx`; (3) remove `DEV_BYPASS_LOGIN` from `.env.local` / `.env.example`; (4) run in the Supabase SQL editor: `delete from auth.users where email like '%@wreptrack.test';` (profiles and their data cascade); (5) `git grep DEV-BYPASS` must return nothing.
+
+### 2026-12-14 · Lessons from the first live database test (Phase 2)
+- **RLS loops**: two policies that query each other's table (gyms ↔ gym_memberships) make Postgres fail with 42P17 "infinite recursion", even if the logic would end. Break the loop with a small `SECURITY DEFINER` helper (`can_join_gym`). Rule: a policy may query another table only if that table's policies do not query back.
+- **Column grants vs `upsert`**: `upsert` also writes the key column. Our grants let members change only `gym_id`, so we use update-then-insert (`setMyGym`).
+- **Supabase does not auto-grant** table access to `service_role` in this project: grant explicitly in migrations (migration 2).
+- **Next 16 + Supabase**: Supabase reads the time inside auth calls; after `cookies()` Next requires `await io()` first (done once in `createClient`).
+- **Usernames** are compared with `lower(...)` in SQL; the citext operator is not found when `search_path = ''`.
+- **CLI**: this Supabase CLI version targets a local DB unless `--remote` is given. Our only project is labelled "production" even while we test, so every migration is applied to it deliberately and previewed with `--dry-run` first.

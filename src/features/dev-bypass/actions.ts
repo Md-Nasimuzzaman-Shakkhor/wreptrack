@@ -37,6 +37,7 @@ export async function devLogin(_prev: FormState, formData: FormData): Promise<Fo
 
   const admin = createAdminClient();
   let userId: string | undefined;
+  let createdNow = false;
 
   const created = await admin.auth.admin.createUser({
     email: t.email,
@@ -47,6 +48,7 @@ export async function devLogin(_prev: FormState, formData: FormData): Promise<Fo
   });
   if (created.data.user) {
     userId = created.data.user.id;
+    createdNow = true;
   } else {
     // Already exists from an earlier session: find it and just rotate the password.
     const { data: list } = await admin.auth.admin.listUsers({ page: 1, perPage: 200 });
@@ -76,11 +78,14 @@ export async function devLogin(_prev: FormState, formData: FormData): Promise<Fo
     .from("profiles")
     .update({ username: t.username, display_name: t.name, is_test_account: true })
     .eq("id", userId);
-  if (profileError)
+  if (profileError) {
+    // Never leave behind a brand-new account that is not flagged as a test account.
+    if (createdNow) await admin.auth.admin.deleteUser(userId);
     return {
       ok: false,
       error: `Dev login could not prepare the test profile (${profileError.code ?? "unknown"}).`,
     };
+  }
 
   const supabase = await createClient();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email: t.email, password });

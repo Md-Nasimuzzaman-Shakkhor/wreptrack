@@ -30,7 +30,7 @@ export function DevLoginPanel({ needsKey = false }: { needsKey?: boolean }) {
         <FlaskConical className="size-4" aria-hidden /> Test phase only · this computer only
       </p>
       <FormError message={state.error} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
         <Button type="submit" name="who" value="1" variant="outline" size="md" disabled={pending}>
           Dev tester 1
         </Button>

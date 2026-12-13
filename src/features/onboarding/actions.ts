@@ -17,15 +17,37 @@ async function requireUserId(): Promise<string> {
   return user.id;
 }
 
+type Db = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Put the signed-in user in exactly one gym. We update-or-insert instead of `upsert` on purpose:
+ * `upsert` also rewrites `user_id`, and the database (rightly) lets members change only `gym_id`.
+ */
+async function setMyGym(supabase: Db, uid: string, gymId: string): Promise<boolean> {
+  const updated = await supabase
+    .from("gym_memberships")
+    .update({ gym_id: gymId })
+    .eq("user_id", uid)
+    .select("user_id");
+  if (updated.error) {
+    console.error("[onboarding] gym update failed:", { code: updated.error.code });
+    return false;
+  }
+  if (updated.data.length > 0) return true;
+  const inserted = await supabase.from("gym_memberships").insert({ user_id: uid, gym_id: gymId });
+  if (inserted.error) {
+    console.error("[onboarding] gym insert failed:", { code: inserted.error.code });
+    return false;
+  }
+  return true;
+}
+
 export async function joinGym(formData: FormData) {
   const uid = await requireUserId();
   const gymId = uuidSchema.safeParse(str(formData, "gymId"));
   if (!gymId.success) redirect("/onboarding/gym?error=invalid");
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("gym_memberships")
-    .upsert({ user_id: uid, gym_id: gymId.data }, { onConflict: "user_id" });
-  if (error) redirect("/onboarding/gym?error=join");
+  if (!(await setMyGym(supabase, uid, gymId.data))) redirect("/onboarding/gym?error=join");
   redirect("/onboarding/photo");
 }
 
@@ -64,10 +86,7 @@ export async function requestGym(_prev: FormState, formData: FormData): Promise<
       };
     return { ok: false, error: "We couldn't submit the gym. Please try again.", values: raw };
   }
-  const { error: joinError } = await supabase
-    .from("gym_memberships")
-    .upsert({ user_id: uid, gym_id: gym.id }, { onConflict: "user_id" });
-  if (joinError)
+  if (!(await setMyGym(supabase, uid, gym.id)))
     return {
       ok: false,
       error: "The gym was submitted but joining it failed. Please try again.",

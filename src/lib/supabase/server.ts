@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Database } from "./database.types";
 import { requireSupabaseEnv } from "./env";
@@ -8,6 +9,9 @@ import { requireSupabaseEnv } from "./env";
 export async function createClient() {
   // Reading cookies first marks this work as request-time, so builds never try to run it without a browser.
   const cookieStore = await cookies();
+  // Supabase reads the current time (session expiry) inside its auth calls. Next requires `await io()` first so that
+  // time is never baked into a prefetched/prerendered shell. During a real request this resolves immediately.
+  await io();
   const { url, key } = requireSupabaseEnv();
   return createServerClient<Database>(url, key, {
     cookies: {

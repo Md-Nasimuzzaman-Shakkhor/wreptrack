@@ -1,0 +1,46 @@
+# Project Progress
+
+| Phase | Name                                        | Status                                       |
+| ----- | ------------------------------------------- | -------------------------------------------- |
+| 0     | Planning & documentation                    | ✅ Done 2026-12-14                           |
+| 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review   |
+| 2     | Authentication & onboarding                 | ⏳                                           |
+| 3     | Gym & workout management                    | ⏳                                           |
+| 4     | Exercise library (72 illustrated exercises) | ⏳                                           |
+| 5     | Workout logging                             | ⏳                                           |
+| 6     | Exercise progression                        | ⏳                                           |
+| 7     | Home & member counter                       | ⏳                                           |
+| 8     | Progress reports                            | ⏳                                           |
+| 9     | Friends & social                            | ⏳                                           |
+| 10    | Mobile & PWA                                | ⏳                                           |
+| 11    | Security & testing audit                    | ⏳                                           |
+| 12    | Deployment                                  | ⏳                                           |
+
+## Phase 1 — Foundation & visual design (2026-12-14)
+
+**Built**
+- Next.js 16.5 + React 19 + TypeScript strict + Tailwind 4 + shadcn/ui (restyled), Prettier, Vitest + RTL, Playwright config.
+- Design tokens (six-colour monochrome palette, fonts via `next/font`, steel grain, cut-corner / bracket utilities) in `src/app/globals.css`.
+- Brand: WR barbell monogram (+ compact variant), WREPTRACK wordmark, Signature Tech lockup/mark, favicon, Apple icon, PWA icons (incl. maskable), `manifest.ts`, centralised motivation copy (`src/content/motivation.ts`).
+- Landing page (hero + phone preview, 5-step loop, features, philosophy, privacy, CTA, footer with Signature Tech).
+- Shared authenticated shell `(app)/layout.tsx`: one `AppHeader` with the community-count slot, desktop sidebar, mobile bottom nav.
+- Section shells: Home, Workout, Progress, Friends, Profile (honest empty states, page-specific motivation lines); Login/Register shells (no forms yet).
+- `.claude/`: 4 read-only subagents, 6 skills, Prettier-on-edit hook, dev-server launch config.
+
+**Verified**
+- `tsc`, ESLint, 7 unit/component tests, production build: all pass.
+- Browser check: no horizontal overflow on 8 routes × 360/375/390/430/768/1440 px (40 combinations). Header items do not overlap at 360 px (logo ends 159 px, counter starts 182 px).
+- Not run: Playwright e2e (needs a Chromium download; spec written in `tests/e2e/layout.spec.ts`), Lighthouse.
+
+**Known limitations / honest notes**
+- Community badge shows a loading skeleton only. Real count arrives in Phase 7 (needs Supabase). No number is faked.
+- Notification bell and avatar are placeholders until Phase 2/9; bell does nothing yet.
+- No auth gating: `(app)` pages are publicly reachable until Phase 2.
+- Landing page copy promises the 72-exercise library, friends, and DB-enforced privacy; these ship in Phases 4, 9 and 2/3 and the page should be re-checked at release.
+- The phone preview on the landing page is a labelled illustration ("APP PREVIEW"), not live data.
+- The Lat Pulldown art is a style preview; the full generated illustration set is Phase 4.
+- Next.js 16 changes conventions (Cache Components, `proxy` instead of `middleware`); `AGENTS.md` tells agents to read `node_modules/next/dist/docs/` first.
+
+**How to verify:** `npm run dev`, open http://localhost:3000, resize to phone width; visit `/home`, `/workout`, `/progress`, `/friends`, `/profile`; `npm run typecheck && npm run lint && npm test && npm run build`.
+
+**Next:** Phase 2 needs a Supabase project (URL + publishable key in `.env.local`) and decisions on SMS provider, default country code and privacy defaults.

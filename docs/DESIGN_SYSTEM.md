@@ -1,0 +1,77 @@
+# WRepTrack — Design System
+
+**Direction:** industrial luxury · hardcore gym · premium strength technology. Dark, heavy, bold, precise.
+
+## Colour tokens (strictly monochrome)
+
+| token        | hex     | use                                               |
+| ------------ | ------- | ------------------------------------------------- |
+| `--obsidian` | #08090B | app background                                    |
+| `--carbon`   | #151719 | cards, panels, nav                                |
+| `--gunmetal` | #343A40 | borders, dividers, inactive surfaces              |
+| `--steel`    | #929BA5 | secondary text, icons, axis labels                |
+| `--titanium` | #C8CDD3 | active states, highlights, chart line, focus ring |
+| `--platinum` | #F4F4F4 | headings, primary text, primary button fill       |
+
+Derived: `--metal-gradient: linear-gradient(180deg, #F4F4F4 0%, #C8CDD3 45%, #929BA5 100%)` for wordmark and
+hero numbers; brushed-steel texture as a tiny inline SVG noise (≤ 1 KB) at 3–5% opacity.
+**Never** red, green, neon, pastel, purple. Up/down is shown with ▲ ▼, signs and words, not colour.
+Contrast: body text Platinum or Titanium on Obsidian/Carbon (≥ 7:1); Steel only for ≥ 14 px secondary text (≥ 4.5:1).
+
+## Typography (`next/font/google`, self-hosted)
+
+| role              | font                                   | sizes (mobile → desktop)                         |
+| ----------------- | -------------------------------------- | ------------------------------------------------ |
+| Hero              | Anton, uppercase, tracking 0.01em      | 44 → 96 px                                       |
+| Section           | Bebas Neue, uppercase, tracking 0.04em | 24 → 40 px                                       |
+| Numbers / weights | Teko 500–600, tabular                  | stat 40 → 64 px; input 56 px                     |
+| UI / body         | Inter 400/500/600                      | 14–16 px; labels 12 px uppercase tracking 0.12em |
+
+## Shape & surface
+
+- Radius: 2 px (inputs, chips), 4 px (cards), 6 px max. No pill-shaped cards (badges may be 2 px).
+- Signature detail: **cut corner** (8 px chamfer via `clip-path`) on primary cards and buttons.
+- Borders: 1 px Gunmetal; active = 1 px Titanium. Hairline "rivet" separators (`— · —`) between sections.
+- Elevation by border and inner highlight (`inset 0 1px 0 rgb(255 255 255 / 0.04)`), not soft shadows.
+- No glassmorphism except an 8 px blur on the sticky mobile header.
+
+## Components
+
+- **Button** primary: Platinum fill, Obsidian text, Bebas Neue 20 px, 48 px tall (56 px for SAVE). Secondary: outline Gunmetal.
+- **Stat block:** label (Inter 12 uppercase Steel) + value (Teko) + unit (Bebas Steel).
+- **Delta chip:** `▲ +5 KG` / `▼ −2.5 KG` / `= SAME`, monochrome; assisted exercises invert wording ("LESS ASSIST").
+- **Exercise card:** square illustration on Carbon with steel grid, name (Bebas), group · equipment (Inter 12 Steel),
+  recorded state = Titanium corner tab "LOGGED".
+- **Community badge:** `[users icon] 1,284 MEMBERS` — Teko number, Bebas label, 1 px Gunmetal border, 28 px tall,
+  mobile shows `1,284` + icon only (label hidden visually, kept for screen readers).
+- **Calendar cell:** completed = Titanium filled square with notch; today = Platinum outline; rest/unrecorded = Gunmetal dot.
+- **Chart:** Titanium line, Steel grid dashed 4/4, PB point = Platinum diamond, latest point = ringed; value labels on points.
+- **MotivationLine:** small caps line with a leading steel bar; one per page, never above the main action on Workout pages.
+- **Status chip (sync):** SAVED / SAVING / OFFLINE DRAFT / SYNC FAILED — icon + text, monochrome.
+
+## Brand assets (Phase 1)
+
+- Wordmark "WREPTRACK" in condensed heavy caps with metal gradient; the "W" and "R" bridged by a barbell bar.
+- WR monogram: W and R sharing a central vertical, a horizontal barbell bar with two plates crossing it.
+- App icon (maskable 512/192), favicon (32/16 simplified monogram), Apple touch icon.
+- Signature Tech lockup: "A SIGNATURE TECH PRODUCT" — small Inter caps with a thin signature-style stroke mark.
+
+## Layout
+
+- Mobile (< 1024 px): sticky 56 px header (monogram · counter · bell · avatar), content, fixed 64 px bottom nav
+  (Home · Workout · Progress · Friends · Profile) with safe-area padding.
+- Desktop (≥ 1024 px): 248 px left sidebar (wordmark, nav, Signature Tech lockup), top header with counter at right.
+- Max content width 1200 px; 16 px mobile gutters, 32 px desktop.
+
+## Motion
+
+Motion library, used sparingly: 150–250 ms ease-out; save confirmation (number "stamps" in), page fade/slide 8 px,
+PR celebration = brief metallic sheen sweep. All disabled under `prefers-reduced-motion`.
+
+## Voice
+
+Short uppercase headlines, confident, never shouting paragraphs. Page lines (from `src/content/motivation.ts`):
+Login "YOUR NEXT MILESTONE STARTS HERE." · Register "EVERY STRONG JOURNEY STARTS SOMEWHERE." ·
+Home "CONSISTENCY BUILDS STRENGTH." · Workout "EVERY LIFT COUNTS." · Exercise "REMEMBER YOUR LAST LIFT. BEAT IT." ·
+Progress "SMALL IMPROVEMENTS. EXTRAORDINARY RESULTS." · Friends "TRAIN TOGETHER. PUSH EACH OTHER FORWARD." ·
+Profile "YOUR JOURNEY. YOUR DISCIPLINE. YOUR SIGNATURE."

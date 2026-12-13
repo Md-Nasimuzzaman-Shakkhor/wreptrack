@@ -1,0 +1,220 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* WRepTrack is dark-only. The `dark` variant is kept so shadcn components that use it still resolve. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ───────────────────────── Design tokens ───────────────────────── */
+:root {
+  /* Brand palette — strictly monochrome (see docs/DESIGN_SYSTEM.md) */
+  --obsidian: #08090b;
+  --carbon: #151719;
+  --gunmetal: #343a40;
+  --steel: #929ba5;
+  --titanium: #c8cdd3;
+  --platinum: #f4f4f4;
+  --carbon-raised: #1b1e21;
+
+  /* shadcn semantic variables mapped onto the palette */
+  --background: var(--obsidian);
+  --foreground: var(--platinum);
+  --card: var(--carbon);
+  --card-foreground: var(--platinum);
+  --popover: var(--carbon);
+  --popover-foreground: var(--platinum);
+  --primary: var(--platinum);
+  --primary-foreground: var(--obsidian);
+  --secondary: var(--carbon-raised);
+  --secondary-foreground: var(--platinum);
+  --muted: var(--carbon);
+  --muted-foreground: var(--steel);
+  --accent: var(--carbon-raised);
+  --accent-foreground: var(--platinum);
+  --destructive: var(--titanium); /* no red: destructive actions are signalled by wording + confirm */
+  --border: var(--gunmetal);
+  --input: var(--gunmetal);
+  --ring: var(--titanium);
+  --chart-1: var(--titanium);
+  --chart-2: var(--steel);
+  --chart-3: var(--gunmetal);
+  --chart-4: var(--platinum);
+  --chart-5: #5c636b;
+  --radius: 0.25rem;
+  --sidebar: var(--carbon);
+  --sidebar-foreground: var(--platinum);
+  --sidebar-primary: var(--platinum);
+  --sidebar-primary-foreground: var(--obsidian);
+  --sidebar-accent: var(--carbon-raised);
+  --sidebar-accent-foreground: var(--platinum);
+  --sidebar-border: var(--gunmetal);
+  --sidebar-ring: var(--titanium);
+
+  --metal-gradient: linear-gradient(180deg, #f4f4f4 0%, #c8cdd3 48%, #929ba5 100%);
+  --header-h: 3.5rem;
+  --bottom-nav-h: 4rem;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-obsidian: var(--obsidian);
+  --color-carbon: var(--carbon);
+  --color-carbon-raised: var(--carbon-raised);
+  --color-gunmetal: var(--gunmetal);
+  --color-steel: var(--steel);
+  --color-titanium: var(--titanium);
+  --color-platinum: var(--platinum);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --font-heading: var(--font-bebas), Impact, "Arial Narrow", sans-serif;
+  --font-numeric: var(--font-teko), "Arial Narrow", sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-4xl: 6px;
+}
+
+/* ───────────────────────── Base ───────────────────────── */
+@layer base {
+  * {
+    @apply border-border outline-ring/60;
+  }
+  html {
+    @apply bg-background font-sans;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* brushed-steel grain — tiny tiled SVG, rasterised once */
+    background-image:
+      radial-gradient(120% 60% at 50% -10%, rgb(200 205 211 / 0.06), transparent 60%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-attachment: fixed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--titanium);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--titanium);
+    color: var(--obsidian);
+  }
+}
+
+/* ───────────────────────── Brand utilities ───────────────────────── */
+@utility font-display {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.92;
+}
+@utility font-heading {
+  font-family: var(--font-heading);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+@utility font-numeric {
+  font-family: var(--font-numeric);
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+@utility label-caps {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--steel);
+}
+@utility text-metal {
+  background-image: var(--metal-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* 8px chamfered corner — the WRepTrack signature cut */
+@utility cut-corner {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+/* industrial corner brackets on a panel */
+@utility steel-brackets {
+  background-image:
+    linear-gradient(var(--titanium), var(--titanium)), linear-gradient(var(--titanium), var(--titanium)),
+    linear-gradient(var(--titanium), var(--titanium)), linear-gradient(var(--titanium), var(--titanium));
+  background-size:
+    14px 1px,
+    1px 14px,
+    14px 1px,
+    1px 14px;
+  background-position:
+    top left,
+    top left,
+    bottom right,
+    bottom right;
+  background-repeat: no-repeat;
+}
+@utility steel-panel {
+  background-color: var(--carbon);
+  border: 1px solid var(--gunmetal);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+@utility steel-grid {
+  background-image:
+    linear-gradient(rgb(146 155 165 / 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(146 155 165 / 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

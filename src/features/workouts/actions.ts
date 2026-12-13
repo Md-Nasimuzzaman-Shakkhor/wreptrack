@@ -127,7 +127,9 @@ export async function deleteRoutine(formData: FormData) {
 export async function addDayFromPreset(formData: FormData) {
   const { supabase, uid } = await db();
   const splitId = uuidSchema.safeParse(str(formData, "splitId"));
-  const preset = DAY_PRESETS[str(formData, "presetKey")];
+  const presetKey = str(formData, "presetKey");
+  // hasOwn: a key like "constructor" must not match something inherited from Object.
+  const preset = Object.hasOwn(DAY_PRESETS, presetKey) ? DAY_PRESETS[presetKey] : undefined;
   if (!splitId.success || !preset) redirect("/workout/routines?error=failed");
   const path = routinePath(splitId.data);
   const p = presetToPayload(preset);

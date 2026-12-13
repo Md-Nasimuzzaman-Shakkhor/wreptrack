@@ -30,7 +30,7 @@ export function ErrorBanner({ code }: { code?: string }) {
       <span aria-hidden className="mr-2 font-heading">
         ▲
       </span>
-      {MESSAGES[code] ?? MESSAGES.failed}
+      {Object.hasOwn(MESSAGES, code) ? MESSAGES[code] : MESSAGES.failed}
     </p>
   );
 }

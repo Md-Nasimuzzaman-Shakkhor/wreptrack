@@ -66,3 +66,7 @@ Still open (decided, scheduled):
 3. **Avatar uploads** (low): the Storage policy allows any object name under the user's own folder. Plan: restrict the name pattern, re-encode server-side, per-user quota (Phase 11). Note: the `avatars` bucket is public and URLs contain the user id, so a private profile's photo is still reachable if its URL is known.
 4. **Code-only sign-in** (info): anyone who can read the inbox of a finished account's email is signed in, so the inbox is the root credential. Normal for email-code apps; documented.
 5. **Dev login bypass** (temporary): cannot run in a production build or off localhost, but it writes into whatever Supabase project `.env.local` points at, and that project is currently labelled "production". Use a separate dev project before real users exist, and remove the bypass before launch (see DECISIONS.md).
+
+## Phase 3 review (2026-12-14, independent read-only reviewer + 32-check two-user test)
+
+No cross-user read or write path found. Fixed: object-prototype keys (`constructor`, `__proto__`) in the preset lookup and the error banner (code); member-count rule and limit race (migration 8). Accepted for now: adding a day from a preset is not one transaction (a failed clean-up could leave an empty day the user can delete); names are charset-checked in the app only (add a DB check if names are ever rendered outside React). Phase 4 note: `exercises.owner_id` cascade vs `workout_day_exercises.exercise_id` restrict must be reconciled before account deletion is built.

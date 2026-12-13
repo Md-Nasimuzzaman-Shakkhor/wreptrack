@@ -31,3 +31,7 @@ Thumbs.db
 *.log
 .vercel
 .claude/settings.local.json
+
+# Python bytecode from tools/exercise-art
+__pycache__/
+*.pyc

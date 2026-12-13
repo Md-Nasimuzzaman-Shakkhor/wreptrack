@@ -43,6 +43,14 @@ Not automated on purpose: it needs two real accounts and the secret key, and the
 
 Browser: create routine from template → reorder days → add/remove/reorder exercises → rename (valid + invalid) → delete with confirm (cancel + confirm) → gym directory search, details, duplicate-gym refusal; 8 pages × 360/375/390/430/768/1440 px: no sideways scroll, touch targets ≥ 44px.
 
+## Exercise library (Phase 4)
+
+Automated (Vitest): all 72 SVGs exist at `/public/exercises/<muscle>/<slug>.svg`, carry an `aria-label` with the exercise name, use only palette colours, contain no script/handlers/links and stay under 12 KB; every weight convention has a label and a plain-language rule; custom exercises derive their convention from the equipment; the catalogue agrees with that rule; custom-exercise validation (markup, missing muscle, bad equipment, 300-character note, non-Latin names, slug path tricks).
+
+Manual two-user security check (live project, 2026-12-14, 28 checks, all passed): users cannot read, rename, delete or take over another user's custom exercise; nobody can write to the shared catalogue or create a shared exercise; slug, illustration path, `is_active` and owner cannot be chosen; muscle group and weight convention are locked after creation; names are unique per user (case/spacing-insensitive) but reusable across users; another user's custom exercise cannot be put in my routine; deleting my exercise also removes it from my routines; the 31st custom exercise is refused.
+
+Real-browser layout check (Playwright driving the Edge already on the machine, no download): 14 pages x 6 widths (360/375/390/430/768/1440) = 84 combinations, each waited until fully rendered (no skeleton): no sideways scroll, no broken above-the-fold images, header counter gap >= 17 px, touch targets >= 44 px, no console errors. **Correction:** the Phase 3 "48 combinations" check used off-screen frames in which streamed content never arrived, so it measured loading skeletons. Those pages were re-measured here and pass.
+
 ## Definition of done for a page
 
 Types + lint clean · tests for its logic · screenshots at all 6 widths reviewed · empty/loading/error states present ·

@@ -50,3 +50,35 @@ describe("other inputs", () => {
     expect(sanitizeExerciseSearch("a".repeat(100))).toHaveLength(60);
   });
 });
+
+describe("custom exercise validation", () => {
+  const ok = {
+    name: "Landmine Press",
+    muscle: "shoulders",
+    equipment: "barbell",
+    assisted: false,
+    description: "",
+  };
+  it("accepts a normal exercise and turns an empty note into null", async () => {
+    const { customExerciseSchema } = await import("./schemas");
+    const r = customExerciseSchema.safeParse(ok);
+    expect(r.success && r.data.description).toBe(null);
+  });
+  it("rejects markup, a missing muscle and a bad equipment value", async () => {
+    const { customExerciseSchema } = await import("./schemas");
+    expect(customExerciseSchema.safeParse({ ...ok, name: "<b>x</b>" }).success).toBe(false);
+    expect(customExerciseSchema.safeParse({ ...ok, muscle: "" }).success).toBe(false);
+    expect(customExerciseSchema.safeParse({ ...ok, equipment: "laser" }).success).toBe(false);
+    expect(customExerciseSchema.safeParse({ ...ok, description: "<script>alert(1)</script>" }).success).toBe(
+      false,
+    );
+    expect(customExerciseSchema.safeParse({ ...ok, description: "x".repeat(301) }).success).toBe(false);
+  });
+  it("accepts non-Latin names and slug checks reject path tricks", async () => {
+    const { customExerciseSchema, exerciseSlugSchema } = await import("./schemas");
+    expect(customExerciseSchema.safeParse({ ...ok, name: "বারবেল প্রেস" }).success).toBe(true);
+    expect(exerciseSlugSchema.safeParse("lat-pulldown").success).toBe(true);
+    expect(exerciseSlugSchema.safeParse("../etc/passwd").success).toBe(false);
+    expect(exerciseSlugSchema.safeParse("Lat-Pulldown").success).toBe(false);
+  });
+});

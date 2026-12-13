@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MUSCLE_GROUPS } from "@/content/exercise-catalog";
+import { EQUIPMENT_LIST, MUSCLE_GROUPS } from "@/content/exercise-catalog";
 import { TEMPLATE_KEYS } from "@/content/workout-templates";
 
 export const uuidSchema = z.uuid();
@@ -31,3 +31,37 @@ export function sanitizeExerciseSearch(q: string): string {
     .trim()
     .slice(0, 60);
 }
+
+// ───────────────────────────── custom exercises ─────────────────────────────
+const exerciseNameSchema = z
+  .string()
+  .trim()
+  .min(2, "Enter a name (at least 2 characters).")
+  .max(60, "Keep it under 60 characters.")
+  .regex(/^[\p{L}\p{M}\p{N} +/&'.,()-]+$/u, "Use letters, numbers and spaces only.");
+
+const exerciseDescriptionSchema = z
+  .string()
+  .trim()
+  .max(300, "Keep it under 300 characters.")
+  // plain text only: letters, numbers, spaces and common punctuation (no markup)
+  .regex(/^[\p{L}\p{M}\p{N}\p{Zs}\n.,;:!?'"()\/&+%-]*$/u, "Use plain text only.")
+  .transform((d) => (d === "" ? null : d));
+
+export const customExerciseSchema = z.object({
+  name: exerciseNameSchema,
+  muscle: z.enum(MUSCLE_GROUPS as unknown as [string, ...string[]], { error: "Choose a muscle group." }),
+  equipment: z.enum(EQUIPMENT_LIST as unknown as [string, ...string[]], { error: "Choose the equipment." }),
+  assisted: z.boolean(),
+  description: exerciseDescriptionSchema,
+});
+
+export const customExerciseEditSchema = z.object({
+  name: exerciseNameSchema,
+  description: exerciseDescriptionSchema,
+});
+
+export const exerciseSlugSchema = z
+  .string()
+  .max(90)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);

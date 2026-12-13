@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, Dumbbell, Settings2 } from "lucide-react";
+import { ChevronRight, Dumbbell, Settings2, BookOpen } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/app-shell/page-header";
 import { SignatureTechLockup } from "@/components/brand/signature-tech";
 import { buttonVariants } from "@/components/ui/button";
@@ -90,6 +90,12 @@ export default function Page({ searchParams }: PageProps<"/workout">) {
       <Suspense fallback={<Skeleton />}>
         <TodaysWorkout />
       </Suspense>
+      <Link
+        href="/exercises"
+        className={buttonVariants({ variant: "outline", size: "lg", className: "mt-6 w-full" })}
+      >
+        <BookOpen aria-hidden /> Exercise library
+      </Link>
       <div className="mt-8 flex justify-center lg:hidden">
         <SignatureTechLockup />
       </div>

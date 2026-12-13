@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Check, Plus, Search } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EQUIPMENT_LABEL, MUSCLE_GROUPS, MUSCLE_LABEL } from "@/content/exercise-catalog";
 import { addExerciseToDay } from "@/features/workouts/actions";
 import { ExerciseThumb } from "@/features/workouts/components/exercise-thumb";
@@ -75,7 +75,7 @@ async function Picker({
 
       <nav
         aria-label="Filter by muscle group"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         <Link href={withQ()} className={chip(!muscle)} aria-current={!muscle ? "true" : undefined}>
           All
@@ -97,13 +97,22 @@ async function Picker({
           const added = inDay.has(e.id);
           return (
             <li key={e.id} className="flex items-center gap-3 steel-panel p-2">
-              <ExerciseThumb muscle={e.muscle_group} className="size-16" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-heading text-xl text-platinum">{e.name}</p>
-                <p className="truncate text-xs text-steel">
-                  {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
-                </p>
-              </div>
+              <Link href={`/exercises/${e.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+                <ExerciseThumb
+                  muscle={e.muscle_group}
+                  src={e.illustration_path}
+                  name={e.name}
+                  className="size-16"
+                  size={128}
+                />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-heading text-xl text-platinum">{e.name}</span>
+                  <span className="block truncate text-xs text-steel">
+                    {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
+                    {e.owner_id ? " · yours" : ""}
+                  </span>
+                </span>
+              </Link>
               {added ? (
                 <span className="inline-flex h-11 min-w-24 items-center justify-center gap-1 px-3 font-heading text-base text-titanium">
                   <Check className="size-4" aria-hidden /> Added
@@ -128,6 +137,16 @@ async function Picker({
           </li>
         )}
       </ul>
+
+      <div className="space-y-2 rounded-sm border border-dashed border-gunmetal p-3">
+        <p className="text-sm text-steel">Not in the list?</p>
+        <Link
+          href="/exercises/new"
+          className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}
+        >
+          <Plus aria-hidden /> Create your own exercise
+        </Link>
+      </div>
 
       <div className="sticky bottom-20 pt-2 lg:bottom-4">
         <Link

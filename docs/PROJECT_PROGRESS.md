@@ -84,3 +84,11 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 **Also fixed:** nav read the URL outside a loading boundary (broke pages with an id in the URL); login↔home redirect loop on a dead session; Bengali/combining characters in names and searches.
 **Not in this phase (by design):** illustrations and descriptions (Phase 4), custom exercises (Phase 4), logging weights (Phase 5), gym admin screen, gym logo upload.
 **Known limits:** exercise search matches name substrings or an exact alias; ranking and fuzzy matching come in Phase 4. Real email-code sign-up still needs custom SMTP.
+
+## Phase 4 — Exercise library (2026-12-14)
+
+**Built:** 72 original illustrations (`public/exercises/`, generator in `tools/exercise-art/`); descriptions for all 72 (migration 9); `/exercises` library (search by name or alias, muscle filter, equipment filter, lazy-loaded art grid); `/exercises/[slug]` detail (large art, muscle/equipment, description, the weight rule in plain words, assisted-exercise ▼ note, honest "no history yet" panel); `/exercises/new` custom exercises (private, edit name/note, two-step delete, max 30); picker and day pages now show the art and link to details; "Exercise library" link on the Workout page.
+**Checks:** types, lint, build clean; 71 unit tests (incl. all 72 SVGs); 28-check two-user security test; 84-combination real-browser layout check; browser flows (filters, alias search, validation, duplicate name, create, add to a day, delete with confirm and cascade).
+**Bugs found and fixed:** form lost the muscle/equipment choice after an error; picker's "create your own" was a 17 px text link (now a 48 px button); the earlier Phase 3 width check had measured loading skeletons (re-done properly).
+**Not in this phase (by design):** "recently used" (needs saved weights, Phase 5), history/graph on the detail page (Phase 6), photo upload for custom exercises.
+**Known limits:** illustrations are stylised, not anatomical; some poses are simplified (e.g. leg press, decline press); search matches name substrings or an exact lowercase alias; the library shows all results on one page (72 + up to 30 custom).

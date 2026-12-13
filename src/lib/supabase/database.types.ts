@@ -35,7 +35,7 @@ export type Database = {
           muscle_group: Database["public"]["Enums"]["muscle_group"];
           name: string;
           owner_id?: string | null;
-          slug: string;
+          slug?: string;
           tracking_convention: Database["public"]["Enums"]["tracking_convention"];
         };
         Update: {

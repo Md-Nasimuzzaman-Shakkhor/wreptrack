@@ -38,7 +38,9 @@ src/
     (app)/workout/days/[dayId]/add       exercise picker: search + muscle filter                [Phase 3]
     (app)/workout/[sessionId]            exercise cards for the active session   (Phase 5)
     (app)/workout/[sessionId]/[exercise] exercise detail + weight entry          (Phase 5)
-    (app)/exercises, exercises/[slug]    library + detail (history, chart)
+    (app)/exercises                      illustrated library: search, muscle + equipment filters [Phase 4]
+    (app)/exercises/[slug]               detail: art, description, weight rule, (history/chart: Phase 6) [Phase 4]
+    (app)/exercises/new                  create a private custom exercise [Phase 4]
     (app)/progress, progress/sessions/[id], progress/reports/[month]
     (app)/friends, friends/requests, friends/leaderboard, friends/[username], friends/compare
     (app)/profile, profile/settings/*
@@ -113,7 +115,7 @@ draft ──complete──► completed
 
 Original artwork generated in-repo: a parametric faceless figure (joint angles → angular steel-plated body segments,
 target muscles highlighted in Titanium) plus equipment primitives (barbell, dumbbell, bench, cable stack, machine
-frames). `scripts/generate-illustrations.ts` writes optimised SVGs (~3–8 KB each) to `public/exercises/`.
+frames). `tools/exercise-art/generate.py` (Python, no dependencies) writes the 72 SVGs (about 3–7 KB each) to `public/exercises/`.
 SVG is chosen over WebP because the art is vector: smaller, razor-sharp at every size, and themeable.
 Each exercise row stores `illustration_path`, so any image can later be replaced by commissioned WebP/AVIF art.
 

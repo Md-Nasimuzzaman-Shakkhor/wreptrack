@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { sanitizeExerciseSearch } from "@/features/workouts/schemas";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type MuscleGroupDb = Database["public"]["Enums"]["muscle_group"];
@@ -13,8 +14,10 @@ export type ExerciseRow = {
   equipment: EquipmentDb;
   tracking_convention: Database["public"]["Enums"]["tracking_convention"];
   illustration_path: string | null;
+  owner_id: string | null;
 };
-const EXERCISE_COLUMNS = "id, slug, name, muscle_group, equipment, tracking_convention, illustration_path";
+const EXERCISE_COLUMNS =
+  "id, slug, name, muscle_group, equipment, tracking_convention, illustration_path, owner_id";
 
 /** All of my routines, oldest first, with how many days each has. */
 export async function getMyRoutines() {
@@ -86,7 +89,12 @@ export async function getDay(dayId: string) {
 }
 
 /** Exercise picker: shared catalogue + my own custom exercises (RLS decides which I can see). */
-export async function searchExercises(opts: { muscle?: MuscleGroupDb; q?: string; limit?: number }) {
+export async function searchExercises(opts: {
+  muscle?: MuscleGroupDb;
+  equipment?: EquipmentDb;
+  q?: string;
+  limit?: number;
+}) {
   const supabase = await createClient();
   let query = supabase
     .from("exercises")
@@ -94,9 +102,12 @@ export async function searchExercises(opts: { muscle?: MuscleGroupDb; q?: string
     .eq("is_active", true)
     .order("muscle_group")
     .order("name")
-    .limit(opts.limit ?? 80);
+    .limit(opts.limit ?? 120);
   if (opts.muscle) query = query.eq("muscle_group", opts.muscle);
-  if (opts.q) query = query.or(`name.ilike.%${opts.q}%,aliases.cs.{${opts.q.toLowerCase()}}`);
+  if (opts.equipment) query = query.eq("equipment", opts.equipment);
+  // Sanitise here too, so a caller can never put filter syntax into the query string.
+  const q = sanitizeExerciseSearch(opts.q ?? "");
+  if (q) query = query.or(`name.ilike.%${q}%,aliases.cs.{${q.toLowerCase()}}`);
   const { data } = await query;
   return (data ?? []) as ExerciseRow[];
 }
@@ -105,4 +116,18 @@ export async function getDayExerciseIds(dayId: string): Promise<Set<string>> {
   const supabase = await createClient();
   const { data } = await supabase.from("workout_day_exercises").select("exercise_id").eq("day_id", dayId);
   return new Set((data ?? []).map((r) => r.exercise_id));
+}
+
+export type ExerciseDetail = ExerciseRow & { description: string | null };
+
+/** One exercise by slug. RLS decides visibility: shared exercises and the caller's own custom ones. */
+export async function getExerciseBySlug(slug: string): Promise<ExerciseDetail | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("exercises")
+    .select(`${EXERCISE_COLUMNS}, description`)
+    .eq("slug", slug)
+    .eq("is_active", true)
+    .maybeSingle();
+  return (data as ExerciseDetail | null) ?? null;
 }

@@ -108,3 +108,13 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 - **Gym member count** is exposed per gym as one integer via `gym_member_count` (same eligibility as the global counter, test accounts excluded). The spec lists it under gym information; the separate "members in my gym" header counter stays out of the MVP.
 - **Gym verification** has no admin screen yet: verify a gym in the Supabase table editor (set `status = 'verified'`). Until then new gyms are visible only to the member who added them.
 - **Workout-split choice during onboarding** stays out; users choose a routine from the Workout page.
+
+### 2026-12-14 · Phase 4 design choices
+
+- **Illustrations are generated SVGs, not WebP/AVIF.** The spec allows "WebP or AVIF where suitable". Vector line art is smaller (3–7 KB), sharp at every size and needs no image optimiser, so `next/image` is used with `unoptimized`. Honest limit: they are stylised side-view figures, not anatomical paintings; they can be replaced file by file.
+- **Custom exercises derive the weight rule from the equipment** (barbell/EZ/Smith = total, dumbbell = one dumbbell, cable/machine = stack, bodyweight = added load) plus an "assisted" tick. Muscle, equipment and convention are LOCKED after creation (the database refuses to update them) because changing them would silently change what saved weights mean. Only name and note are editable.
+- **Deleting a custom exercise removes it from routines** (the FK is now `ON DELETE CASCADE`). This is safe because a routine only references an exercise. When Phase 5 adds saved weights, those records must NOT cascade: they will restrict deletion and the UI will offer to archive instead.
+- **"Recently used" moves to Phase 5.** It needs saved weights to be meaningful; faking it from routine assignments would mislead. The library already has the query shape (`searchExercises`) it will plug into.
+- **No exercise art for custom exercises.** They show the steel muscle tile; no pretend artwork.
+- **Descriptions are stored in the database** (migration 9), written in original wording, <= 300 characters, no medical or load claims.
+- **Browser layout checks use Playwright with the system Edge** (`channel: "msedge"`) so nothing is downloaded. Hidden/off-screen iframes must not be used for layout checks (streamed content never arrives there).

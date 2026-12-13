@@ -75,3 +75,7 @@ Login "YOUR NEXT MILESTONE STARTS HERE." · Register "EVERY STRONG JOURNEY START
 Home "CONSISTENCY BUILDS STRENGTH." · Workout "EVERY LIFT COUNTS." · Exercise "REMEMBER YOUR LAST LIFT. BEAT IT." ·
 Progress "SMALL IMPROVEMENTS. EXTRAORDINARY RESULTS." · Friends "TRAIN TOGETHER. PUSH EACH OTHER FORWARD." ·
 Profile "YOUR JOURNEY. YOUR DISCIPLINE. YOUR SIGNATURE."
+
+## Exercise illustrations (Phase 4)
+
+Original, faceless, side-view figures drawn from code: `tools/exercise-art/` (`figure.py` = body + equipment kit, `poses_a.py` / `poses_b.py` = the 72 poses, `generate.py` = writes the SVGs). Run `python tools/exercise-art/generate.py` from the repo root. Square 400×400, palette colours only (a test enforces it), steel figure on a carbon grid, the trained muscle lit in Platinum, equipment in Titanium/Gunmetal, a small grip icon (wide / close / neutral / reverse / diamond) in the corner where the grip is the whole point. Each file is about 3–7 KB and lazy-loaded. They are deliberately stylised and angular rather than anatomical; a commissioned set can replace any file as long as the path stays `/exercises/<muscle>/<slug>.svg`.

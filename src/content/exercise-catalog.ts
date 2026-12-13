@@ -623,3 +623,46 @@ export const EQUIPMENT_LABEL: Record<Equipment, string> = {
 };
 
 export const CATALOG_SLUGS: ReadonlySet<string> = new Set(EXERCISE_CATALOG.map((e) => e.slug));
+
+export const EQUIPMENT_LIST: readonly Equipment[] = [
+  "barbell",
+  "dumbbell",
+  "cable",
+  "machine",
+  "bodyweight",
+  "smith",
+  "ez_bar",
+];
+
+/** Short name and the plain-language rule for what number to enter. Shown on every exercise. */
+export const CONVENTION_LABEL: Record<TrackingConvention, string> = {
+  total_with_bar: "Total weight",
+  per_dumbbell: "One dumbbell",
+  machine_stack: "Machine stack",
+  added_load: "Added weight",
+  assistance: "Assistance",
+};
+export const CONVENTION_HELP: Record<TrackingConvention, string> = {
+  total_with_bar: "Enter the total weight on the bar, including the bar itself.",
+  per_dumbbell: "Enter the weight of ONE dumbbell, not the pair.",
+  machine_stack: "Enter the weight shown on the machine's stack.",
+  added_load: "Enter only the extra weight you add. Bodyweight alone is 0.",
+  assistance: "Enter the assistance weight. A LOWER number means you are getting stronger.",
+};
+
+/** Default weight convention for a piece of equipment (custom exercises). */
+export function defaultConvention(equipment: Equipment, assisted: boolean): TrackingConvention {
+  if (assisted) return "assistance";
+  switch (equipment) {
+    case "barbell":
+    case "ez_bar":
+    case "smith":
+      return "total_with_bar";
+    case "dumbbell":
+      return "per_dumbbell";
+    case "bodyweight":
+      return "added_load";
+    default:
+      return "machine_stack";
+  }
+}

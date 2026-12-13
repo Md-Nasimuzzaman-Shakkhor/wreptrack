@@ -54,13 +54,21 @@ async function DayView({
           <ul className="space-y-2">
             {day.exercises.map((e, i) => (
               <li key={e.id} className="flex items-center gap-3 steel-panel p-2 pr-2">
-                <ExerciseThumb muscle={e.muscle_group} className="size-16" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-heading text-xl text-platinum">{e.name}</p>
-                  <p className="truncate text-xs text-steel">
-                    {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
-                  </p>
-                </div>
+                <Link href={`/exercises/${e.slug}`} className="flex min-w-0 flex-1 items-center gap-3">
+                  <ExerciseThumb
+                    muscle={e.muscle_group}
+                    src={e.illustration_path}
+                    name={e.name}
+                    className="size-16"
+                    size={128}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-heading text-xl text-platinum">{e.name}</span>
+                    <span className="block truncate text-xs text-steel">
+                      {MUSCLE_LABEL[e.muscle_group]} · {EQUIPMENT_LABEL[e.equipment]}
+                    </span>
+                  </span>
+                </Link>
                 <MoveButtons
                   action={moveExercise}
                   hidden={{ dayId: day.id, exerciseId: e.id }}

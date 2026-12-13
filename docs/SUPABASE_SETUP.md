@@ -21,8 +21,9 @@ The project ref is the part of the URL before `.supabase.co`.
 
 ## 3. Push the database setup
 ```
-npx supabase db push
+npx supabase db push --remote
 ```
+This CLI version (3.x) targets a local database by default, so `--remote` is required for your hosted project. Read-only SQL checks: `npx supabase db query --remote --read-only "select ..."`.
 Applies `supabase/migrations/*.sql` (tables, security policies, avatar storage).
 
 ## 4. Phone sign-in (dashboard → Authentication)
@@ -33,7 +34,7 @@ Applies `supabase/migrations/*.sql` (tables, security policies, avatar storage).
 
 ## 5. Generate typed database code (after db push)
 ```
-npx supabase gen types typescript --linked > src/lib/supabase/database.types.ts
+npx supabase gen types --remote --lang typescript --schema public > src/lib/supabase/database.types.ts
 ```
 
 ## 6. Run

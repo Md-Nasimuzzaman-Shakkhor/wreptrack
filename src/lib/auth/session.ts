@@ -33,7 +33,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
     )
     .eq("id", user.id)
     .maybeSingle();
-  return (data as MyProfile | null) ?? null;
+  return data ?? null;
 });
 
 /** For pages that require a finished account. Sends everyone else to the right place. */

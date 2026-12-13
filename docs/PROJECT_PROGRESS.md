@@ -4,7 +4,7 @@
 | ----- | ------------------------------------------- | -------------------------------------------- |
 | 0     | Planning & documentation                    | ✅ Done 2026-12-14                           |
 | 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review   |
-| 2     | Authentication & onboarding                 | 🟡 Code done; live Supabase test pending     |
+| 2     | Authentication & onboarding                 | 🟡 DB live; sign-up test waiting on phone auth |
 | 3     | Gym & workout management                    | ⏳                                           |
 | 4     | Exercise library (72 illustrated exercises) | ⏳                                           |
 | 5     | Workout logging                             | ⏳                                           |
@@ -58,3 +58,7 @@
 - Steps in `docs/SUPABASE_SETUP.md`. After `db push`: generate types, run the end-to-end test with a Supabase test phone number, then the DB/security review agent.
 
 **Deviations from the spec**: workout split choice moved to Phase 3 (needs workout tables). Username login deferred.
+
+**Update (live database)**: project `wreptrack` (ref `pzgjicuorrljpyvewqml`, Tokyo) linked; migration `20261214000001_core_accounts.sql` applied; typed DB code generated into `src/lib/supabase/database.types.ts` and wired into the server client.
+Verified on the live DB (read-only queries): RLS enabled on `profiles`, `gyms`, `gym_memberships`; 11 policies present; `anon` has no table privileges in `public`; `authenticated` can UPDATE only the 11 intended profile columns (admin-only columns, `onboarding_completed_at`, `replog_id`, `id` are not updatable); all definer functions have `search_path=''`; `handle_new_user` is not executable by clients.
+**Blocked:** Phone provider is OFF in Supabase Auth, so no sign-up/OTP test has run. Owner must enable it and add a test number (see `docs/SUPABASE_SETUP.md` §4).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDevBypassAllowed, isLocalHost } from "./guard";
+import { devBypassStatus, isDevBypassAllowed, isLocalHost } from "./guard";
 
 const ok = { NODE_ENV: "development", DEV_BYPASS_LOGIN: "true", SUPABASE_SERVICE_ROLE_KEY: "k" };
 
@@ -35,5 +35,17 @@ describe("isLocalHost", () => {
     expect(isLocalHost("localhost.evil.com")).toBe(false);
     expect(isLocalHost("192.168.1.5:3000")).toBe(false);
     expect(isLocalHost(null)).toBe(false);
+  });
+});
+
+describe("devBypassStatus", () => {
+  it("shows a setup hint (not the buttons) when the key is missing", () => {
+    expect(devBypassStatus({ NODE_ENV: "development", DEV_BYPASS_LOGIN: "true" })).toBe("needs-key");
+  });
+  it("is on with the key, off in production or on Vercel or without the flag", () => {
+    expect(devBypassStatus(ok)).toBe("on");
+    expect(devBypassStatus({ ...ok, NODE_ENV: "production" })).toBe("off");
+    expect(devBypassStatus({ ...ok, VERCEL: "1" })).toBe("off");
+    expect(devBypassStatus({ NODE_ENV: "development", SUPABASE_SERVICE_ROLE_KEY: "k" })).toBe("off");
   });
 });

@@ -13,6 +13,19 @@ export function isDevBypassAllowed(env: Record<string, string | undefined>): boo
   );
 }
 
+/** "off": hide everything · "needs-key": flag is on but the secret key is missing · "on": ready. */
+export type DevBypassStatus = "off" | "needs-key" | "on";
+
+export function devBypassStatus(env: Record<string, string | undefined>): DevBypassStatus {
+  if (env.NODE_ENV !== "development" || env.DEV_BYPASS_LOGIN !== "true" || env.VERCEL || env.VERCEL_ENV)
+    return "off";
+  return env.SUPABASE_SERVICE_ROLE_KEY ? "on" : "needs-key";
+}
+
+export function getDevBypassStatus(): DevBypassStatus {
+  return devBypassStatus(process.env as Record<string, string | undefined>);
+}
+
 export function isDevBypassEnabled(): boolean {
   return isDevBypassAllowed(process.env as Record<string, string | undefined>);
 }

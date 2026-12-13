@@ -7,8 +7,23 @@ import { Button } from "@/components/ui/button";
 import { FormError, initialFormState } from "@/components/forms/fields";
 import { devLogin } from "../actions";
 
-export function DevLoginPanel() {
+export function DevLoginPanel({ needsKey = false }: { needsKey?: boolean }) {
   const [state, action, pending] = useActionState(devLogin, initialFormState);
+  if (needsKey) {
+    return (
+      <div className="space-y-2 rounded-sm border border-dashed border-titanium p-4">
+        <p className="flex items-center gap-2 label-caps text-titanium">
+          <FlaskConical className="size-4" aria-hidden /> Dev login · setup needed
+        </p>
+        <p className="text-sm leading-relaxed text-steel">
+          Add your Supabase <span className="text-platinum">secret key</span> to{" "}
+          <code className="text-platinum">.env.local</code> as{" "}
+          <code className="text-platinum">SUPABASE_SERVICE_ROLE_KEY=…</code>, then restart{" "}
+          <code className="text-platinum">npm run dev</code>. The Dev tester buttons appear here.
+        </p>
+      </div>
+    );
+  }
   return (
     <form action={action} className="space-y-3 rounded-sm border border-dashed border-titanium p-4">
       <p className="flex items-center gap-2 label-caps text-titanium">

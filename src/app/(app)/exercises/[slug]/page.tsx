@@ -2,8 +2,10 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { LineChart, Scale } from "lucide-react";
 import Link from "next/link";
-import { getLastCompletedRecord, getOpenDraft } from "@/features/sessions/queries";
-import { formatDay, formatWeight } from "@/features/sessions/weight";
+import { getOpenDraft } from "@/features/sessions/queries";
+import { getMyProfile } from "@/lib/auth/session";
+import { ProgressPanel } from "@/features/progress/components/progress-panel";
+import { getExerciseHistory } from "@/features/progress/queries";
 import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { CONVENTION_HELP, CONVENTION_LABEL, EQUIPMENT_LABEL, MUSCLE_LABEL } from "@/content/exercise-catalog";
@@ -28,7 +30,11 @@ async function Detail({
   if (!exerciseSlugSchema.safeParse(slug).success) notFound();
   const ex = await getExerciseBySlug(slug);
   if (!ex) notFound();
-  const [draft, last] = await Promise.all([getOpenDraft(), getLastCompletedRecord(ex.id)]);
+  const [draft, history, profile] = await Promise.all([
+    getOpenDraft(),
+    getExerciseHistory(ex.id),
+    getMyProfile(),
+  ]);
   const mine = ex.owner_id !== null;
   const assisted = ex.tracking_convention === "assistance";
 
@@ -94,24 +100,24 @@ async function Detail({
         </Link>
       )}
 
-      <section className="space-y-2 steel-panel p-4" aria-labelledby="history">
-        <h3 id="history" className="flex items-center gap-2 label-caps">
-          <LineChart className="size-4" aria-hidden /> Your history
-        </h3>
-        {last ? (
-          <p>
-            <span className="font-numeric text-4xl leading-none text-platinum">
-              {formatWeight(last.weight, last.unit)}
-            </span>
-            <span className="ml-3 text-sm text-steel">last saved on {formatDay(last.sessionDate)}</span>
-          </p>
-        ) : (
+      {history.points.length > 0 ? (
+        <ProgressPanel
+          points={history.points}
+          unit={profile?.weight_unit ?? "kg"}
+          convention={ex.tracking_convention}
+          truncated={history.truncated}
+        />
+      ) : (
+        <section className="space-y-2 steel-panel p-4" aria-labelledby="progress">
+          <h3 id="progress" className="flex items-center gap-2 label-caps">
+            <LineChart className="size-4" aria-hidden /> Your progress
+          </h3>
           <p className="text-sm text-steel">
-            Nothing saved yet. Once you finish a workout with this exercise, your last weight appears here.
+            Nothing saved yet. Finish a workout with this exercise and your chart, personal best and history
+            appear here.
           </p>
-        )}
-        {last && <p className="text-sm text-steel">The progress chart comes in a later update.</p>}
-      </section>
+        </section>
+      )}
 
       {mine && (
         <section className="space-y-4 border-t border-gunmetal pt-6" aria-labelledby="manage">

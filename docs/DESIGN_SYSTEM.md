@@ -83,3 +83,7 @@ Original, faceless, side-view figures drawn from code: `tools/exercise-art/` (`f
 ## Signature7 Tech mark
 
 A pen-stroke "S" and an angular "7" with a signature underline (`SignatureMark` in `src/components/brand/signature-tech.tsx`). Legible down to 14 px tall. It is a hand-drawn placeholder mark; replace it if a designer supplies a final logo.
+
+## Progress chart (as built, Phase 6)
+
+Straight titanium line (no smoothing), dashed steel grid with horizontal lines only, 4 real workout dates on the X axis, padded Y axis. Personal best = platinum diamond, latest = ringed point, others = small hollow points. Value labels on every point up to 10 points (only best and latest beyond that, and where two workouts share a date). Range buttons are 44px tall, one row of five. The history list is the text alternative to the chart, and the chart has a spoken summary.

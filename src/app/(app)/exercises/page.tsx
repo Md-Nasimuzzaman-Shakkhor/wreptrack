@@ -4,6 +4,7 @@ import { Plus, Search } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { buttonVariants, Button } from "@/components/ui/button";
 import { EQUIPMENT_LABEL, EQUIPMENT_LIST, MUSCLE_GROUPS, MUSCLE_LABEL } from "@/content/exercise-catalog";
+import { getRecentlyUsed } from "@/features/progress/queries";
 import { ExerciseThumb } from "@/features/workouts/components/exercise-thumb";
 import { BackLink, ErrorBanner, Skeleton } from "@/features/workouts/components/shared";
 import { searchExercises, type EquipmentDb, type MuscleGroupDb } from "@/features/workouts/queries";
@@ -29,7 +30,11 @@ async function Library({ searchParams }: { searchParams: Promise<Search> }) {
     ? (sp.equipment as EquipmentDb)
     : undefined;
   const q = sanitizeExerciseSearch(sp.q ?? "");
-  const results = await searchExercises({ muscle, equipment, q });
+  const [results, recent] = await Promise.all([
+    searchExercises({ muscle, equipment, q }),
+    // only on the plain list: a search or filter means the person is looking for something specific
+    muscle || equipment || q ? Promise.resolve([]) : getRecentlyUsed(8),
+  ]);
 
   const href = (next: { muscle?: string | null; equipment?: string | null }) => {
     const p = new URLSearchParams();
@@ -117,6 +122,38 @@ async function Library({ searchParams }: { searchParams: Promise<Search> }) {
           </Link>
         ))}
       </nav>
+
+      {recent.length > 0 && (
+        <section className="space-y-2" aria-labelledby="recent">
+          <h3 id="recent" className="label-caps">
+            Recently used
+          </h3>
+          <ul
+            className="-mx-4 flex [scrollbar-width:none] gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden"
+            aria-label="Recently used exercises"
+          >
+            {recent.map((e) => (
+              <li key={e.id} className="w-28 shrink-0">
+                <Link
+                  href={`/exercises/${e.slug}`}
+                  className="block steel-panel p-1.5 hover:border-titanium focus-visible:border-titanium focus-visible:outline-none"
+                >
+                  <ExerciseThumb
+                    muscle={e.muscle_group}
+                    src={e.illustration_path}
+                    name={e.name}
+                    className="w-full"
+                    size={160}
+                  />
+                  <p className="mt-1 line-clamp-2 min-h-[2.2rem] font-heading text-base leading-tight text-platinum">
+                    {e.name}
+                  </p>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <p className="text-sm text-steel" aria-live="polite">
         {results.length} {results.length === 1 ? "exercise" : "exercises"}

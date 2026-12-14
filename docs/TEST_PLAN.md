@@ -66,3 +66,9 @@ Real-browser flow (Dev tester 2): start workout, save 55, lower value kept out, 
 Race and lifecycle tests (migration 13, live database): 12 parallel rounds of "complete" against "remove the last record" never produced an empty completed workout; three parallel first saves gave no error and exactly one record; 42.504 rounds to 42.50 (kept, not raised); account deletion with a logged custom exercise and with completed workouts leaves nothing behind; deleting a custom exercise with weights is still refused.
 
 Layout (Edge via Playwright, 7 workout pages × 6 widths = 42 checks): no horizontal overflow, no broken images, no console errors, no skeleton left in the page, every control at least 44px (the header logo link was 29px tall and was fixed), header gap at least 14px at 360px.
+
+## Progression (Phase 6)
+
+Automated (`src/features/progress/`): `logic.test.ts` (range cut-offs incl. calendar months and month-end clamping, filtering, summary of the spec's own example history, declines stay visible, ties, assisted inversion, added load, mixed kg/lb, record marking, chart data, axis padding, tick picking, date format) and `components/progress-panel.test.tsx` (stats from the whole history, ranges narrow chart and list, empty range, newest-first list with records and changes, assisted wording, paging ten at a time, entered-unit display, 1,000-workout note).
+
+Live: the history query returns only the owner's completed workouts (other users and logged-out visitors see nothing; an unfinished 200 kg draft and a discarded workout never appear). Real browser: chart, stats, records, assisted exercise, recently used (shown on the plain list, hidden during search or filter, with Add buttons in the picker). Layout: 6 pages × 6 widths, chart fits every width, every control ≥ 44px.

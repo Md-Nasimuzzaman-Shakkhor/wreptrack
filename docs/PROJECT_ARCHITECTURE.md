@@ -39,7 +39,7 @@ src/
     (app)/workout/session/[sessionId]    a workout: exercise cards, complete / discard (draft) or review (finished) [Phase 5]
     (app)/workout/session/[sessionId]/[slug]  log the highest weight: previous, difference, correct/remove [Phase 5]
     (app)/exercises                      illustrated library: search, muscle + equipment filters [Phase 4]
-    (app)/exercises/[slug]               detail: art, description, weight rule, (history/chart: Phase 6) [Phase 4]
+    (app)/exercises/[slug]               detail: art, description, weight rule, progress chart + history [Phase 4 + 6]
     (app)/exercises/new                  create a private custom exercise [Phase 4]
     (app)/progress, progress/sessions/[id], progress/reports/[month]
     (app)/friends, friends/requests, friends/leaderboard, friends/[username], friends/compare

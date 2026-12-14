@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
-import { ArrowRight, Scale } from "lucide-react";
+import { ArrowRight, LineChart, Scale } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { CONVENTION_HELP, CONVENTION_LABEL, EQUIPMENT_LABEL, MUSCLE_LABEL } from "@/content/exercise-catalog";
@@ -139,6 +139,12 @@ async function LogView({
           })}
         >
           {draft ? "Back to workout" : "Back to summary"}
+        </Link>
+        <Link
+          href={`/exercises/${ex.slug}`}
+          className="flex min-h-11 items-center justify-center gap-2 text-sm text-titanium hover:text-platinum focus-visible:text-platinum focus-visible:outline-none"
+        >
+          <LineChart className="size-4" aria-hidden /> See your progress chart
         </Link>
       </div>
     </div>

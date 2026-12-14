@@ -79,3 +79,14 @@ No cross-user read or write path found. Fixed: object-prototype keys (`construct
 - Open: friends get no access yet (Phase 9 will add narrow definer functions honouring privacy settings).
 - **Independent read-only review done (no cross-user path found).** Findings fixed in migration 13: race between completing and removing the last record, double-tap on Save, and account deletion failing for users with a logged custom exercise (reproduced first). Accepted and written down in DECISIONS: client-chosen session date (±1 day), no audit trail for corrections (needed before Phase 9), free titles when there is no day (not creatable from the app), inactive shared exercises.
 - Account deletion cascade verified: profile, sessions, records and custom exercises all go; nothing is left behind.
+
+## Phase 7 — member counter and Home (2026-12-14)
+
+- **`verified_member_count()` is deliberately callable by `anon` and `authenticated`.** It is SECURITY DEFINER with `search_path = ''`, schema-qualified names, and returns ONE integer: no row, email or id ever leaves the database. It cannot be inflated by a normal user: `is_test_account`, `account_status` and `onboarding_completed_at` are outside the column grants, `complete_onboarding()` requires a confirmed email, and the count is per profile primary key. The number is public information, so exposing it is not a privacy risk.
+- **`recent_progress(days)` is SECURITY INVOKER and signed-in only.** RLS applies and the function also filters on `auth.uid()`, completed workouts only, last 1–366 days, at most 200 rows. Checked live: another user gets nothing, a logged-out caller is refused, drafts never appear.
+- **The shared 5-minute cache holds only the integer** (no arguments, no cookies, no per-user data), and a failure is thrown so it is never cached.
+- **Independent read-only review: no exploitable issue.** Accepted low-severity items:
+  - *L1 cost:* anyone with the public key can call the count function directly (bypassing our cache); each call joins profiles and auth.users. Fine at MVP size. Before the user base is large: rate-limit at the edge, or have the function read a one-row total refreshed on a schedule.
+  - *L2:* `profiles_countable_idx` cannot cover the `auth.users` conditions. Fine at MVP size.
+  - *L3:* if an admin deactivates a shared exercise, the user's records for it drop out of Home's progress and records (the join respects exercise visibility). Same family as the Phase 5 "inactive shared exercises" item. Deactivation is rare and admin-only; revisit when there is an admin screen.
+  - *L4:* window ties on `(session_date, started_at)` are practically impossible (one draft per user, `started_at = now()`); add `s.id` as a final tiebreaker in a future migration.

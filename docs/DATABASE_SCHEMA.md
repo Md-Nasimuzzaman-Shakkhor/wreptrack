@@ -136,6 +136,7 @@ id, page_key, text, is_active. (The app ships the same set in `src/content/motiv
 | `is_admin()`                                             | bool       | admin check for policies                                                                                         |
 | `are_friends(a uuid, b uuid)`                            | bool       | accepted friendship exists                                                                                       |
 | `can_view(owner uuid, level visibility_level)`           | bool       | owner, or public, or friends-and-friend                                                                          |
+| `recent_progress(p_days int)`                            | rows       | **Home**: my own recent records (completed workouts only) with the previous weight and the best weight before each; SECURITY INVOKER, signed-in only |
 | `verified_member_count()`                                | bigint     | **community counter**, see below                                                                                 |
 | `search_members(q text)`                                 | setof card | username / WRepCheck ID / discoverable gym members; card = id, username, display_name, avatar_path, wrepcheck_id |
 | `friend_feed(since date)`                                | rows       | completed sessions of friends where activity visible                                                             |
@@ -214,3 +215,4 @@ Images are resized to 512 px WebP in the browser before upload.
 | `..000011_workout_logging`            | Enum `session_status`; tables `workout_sessions` and `exercise_records` with RLS (owner only until Phase 9), guard triggers, limits, `save_exercise_record`, `previous_record`. |
 | `..000012_workout_logging_fixes`      | Deleting a workout day keeps its workouts (the session guard lets the link be cleared); `save_exercise_record` validates range and zero itself. |
 | `..000013_workout_logging_integrity`  | Account deletion works for users who logged a custom exercise (FK check deferred until after the cascades); session row locks in the record guard, last-record guard and `save_exercise_record` (no more complete-vs-remove races, no double-tap errors); weights rounded to 2 decimals before comparing. |
+| `..000014_home_and_member_count`      | `verified_member_count()` (definer, one integer, anon + authenticated may call) and `recent_progress(days)` (invoker, signed-in only). No table changes; the supporting partial index `profiles_countable_idx` already existed from migration 1. |

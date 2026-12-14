@@ -14,7 +14,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <Sidebar />
       <div className="flex min-h-dvh flex-col lg:pl-64">
-        <AppHeader communityCount="loading" />
+        <AppHeader />
         <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-28 sm:px-6 lg:px-8 lg:pb-12">
           <Suspense
             fallback={<div className="h-48 animate-pulse rounded-sm bg-carbon-raised" aria-label="Loading" />}

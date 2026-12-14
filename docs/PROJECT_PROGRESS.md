@@ -9,7 +9,7 @@
 | 4     | Exercise library (72 illustrated exercises) | 🟢 Done 2026-12-14                                                                                            |
 | 5     | Workout logging                             | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
 | 6     | Exercise progression                        | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
-| 7     | Home & member counter                       | ⏳                                                                                            |
+| 7     | Home & member counter                       | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
 | 8     | Progress reports                            | ⏳                                                                                            |
 | 9     | Friends & social                            | ⏳                                                                                            |
 | 10    | Mobile & PWA                                | ⏳                                                                                            |
@@ -108,3 +108,14 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 **Bugs found and fixed:** labels overlapped when two workouts share a date (now only the best and latest are labelled); two test expectations of mine were wrong (the code was right).
 **Not in this phase (by design):** home calendar and consistency (Phase 7), monthly reports (Phase 8), friends' comparison (Phase 9). The chart draws the latest 1,000 workouts per exercise (stated on screen when it applies).
 **Known limits:** only same-day-or-later dates can be tested end to end (the database accepts a workout date within a day of today), so the 7-day to 6-month cut-offs are proven by unit and interface tests with fixed dates, not with live backdated data. Playwright e2e suite and Lighthouse still not run.
+
+## Phase 7 — Home dashboard and the real member counter (2026-12-14)
+
+**Built:**
+- **Member counter (shared header, real data):** `verified_member_count()` (migration 14) feeds the badge in the ONE shared header, so it shows identically on Home, Workout, Progress, Friends, Profile and exercise detail. The server fetches it with a cookie-less client at most once per 5 minutes for everyone. While loading, a skeleton; if the call fails, the badge is hidden (never a made-up number or a fake 0).
+- **Home:** profile card (avatar, name, @username, gym), one big "Start today's workout" / "Resume workout" button, This week (completed / weekly target + consistency %), This month (completed workouts), a navigable month calendar (12 months back; tap a day to see its workouts and open them), recent workouts, latest progression (last workout compared with the one before) and recent personal records (last 30 days). On wide screens the calendar sits left and the lists right.
+- `recent_progress(days)` (migration 14): the signed-in user's own recent records with the previous weight and the best weight before each.
+
+**Checks:** 147 unit/interface tests (29 new: dates, weeks, months, consistency, progress/records, calendar behaviour, count parsing). 24 live-database checks of the counting rules with throwaway accounts (all removed). Production-mode check: 10 page loads made 1 database query. 36-check layout test (6 pages × 6 widths): no overflow, badge present and clear of the logo on every page, every control ≥ 44px. Build, lint, type-check, audit (0 vulnerabilities) clean.
+
+**Known limits:** there is no "rest day" concept (the spec forbids a fixed weekly schedule), so a day is either "workout completed" or blank. The calendar reaches 12 months back; older history arrives with the Phase 8 reports. "Today" and the week boundary come from the phone's date (the server's UTC date is used only for the first paint). Weeks run Monday to Sunday. Playwright e2e suite and Lighthouse still not run.

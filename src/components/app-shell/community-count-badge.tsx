@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  *  count: "loading" → subtle skeleton while the value is on its way
  *  count: null      → unavailable: render NOTHING (never a fake number, never a fake zero)
  *
- * Phase 1 renders the layout slot with the loading skeleton only. Nothing here invents a number.
+ * The real number comes from the database (verified_member_count), cached for 5 minutes. Nothing here invents a number.
  */
 export type CommunityCount = number | "loading" | null;
 

@@ -459,6 +459,24 @@ export type Database = {
           out_weight_kg: number;
         }[];
       };
+      recent_progress: {
+        Args: { p_days?: number };
+        Returns: {
+          out_art: string;
+          out_convention: Database["public"]["Enums"]["tracking_convention"];
+          out_exercise_id: string;
+          out_muscle: Database["public"]["Enums"]["muscle_group"];
+          out_name: string;
+          out_previous_kg: number;
+          out_prior_best_kg: number;
+          out_session_date: string;
+          out_session_id: string;
+          out_slug: string;
+          out_unit: Database["public"]["Enums"]["weight_unit"];
+          out_weight: number;
+          out_weight_kg: number;
+        }[];
+      };
       save_exercise_record: {
         Args: {
           p_exercise: string;
@@ -474,6 +492,10 @@ export type Database = {
         }[];
       };
       set_active_split: { Args: { p_split: string }; Returns: undefined };
+      verified_member_count: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
     };
     Enums: {
       account_status: "active" | "suspended" | "deleted";

@@ -6,13 +6,14 @@ import { SignatureTechLockup } from "@/components/brand/signature-tech";
 import { Wordmark } from "@/components/brand/wordmark";
 import { HeaderProfileButton } from "./header-profile-button";
 import { UserAvatar } from "./user-avatar";
-import { CommunityCountBadge, type CommunityCount } from "./community-count-badge";
+import { CommunityCountBadge } from "./community-count-badge";
+import { CommunityCountSlot } from "./community-count-slot";
 
 /**
  * The ONE authenticated header, shared by every main page via the (app) layout.
- * Right side: community count · notifications · profile. The counter is wired to real data in Phase 7.
+ * Right side: community count (real, cached 5 minutes, hidden if unavailable) · notifications · profile.
  */
-export function AppHeader({ communityCount }: { communityCount: CommunityCount }) {
+export function AppHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-gunmetal bg-obsidian/90 backdrop-blur-md">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-6">
@@ -38,7 +39,9 @@ export function AppHeader({ communityCount }: { communityCount: CommunityCount }
         </div>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          <CommunityCountBadge count={communityCount} />
+          <Suspense fallback={<CommunityCountBadge count="loading" />}>
+            <CommunityCountSlot />
+          </Suspense>
           <button
             type="button"
             aria-label="Notifications"

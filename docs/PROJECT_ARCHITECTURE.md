@@ -83,6 +83,7 @@ scripts/generate-illustrations.ts
 ```
 AppHeader (server) ─► getCommunityCount()  [cached ~300s, tag "community-count"]
                           └─ cookie-less Supabase client ─► rpc('verified_member_count') ─► bigint
+   (built: components/app-shell/community-count-slot.tsx → features/community/queries.ts; `connection()` keeps it out of the build snapshot)
 ```
 
 - Rendered inside a `<Suspense>` boundary so the header never waits on it; fallback = small skeleton pill.

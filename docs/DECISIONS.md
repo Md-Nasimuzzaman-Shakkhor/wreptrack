@@ -226,3 +226,7 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 - **Deletion goes through a database function, not the service key.** `delete_my_account()` deletes only the caller, so the app needs no secret key for it and the dev bypass (the only other user of the key) can be deleted without breaking it. Avatar files are removed first through the Storage API because SQL cannot remove the files safely.
 - **Typed DELETE + password** protects against accidents and borrowed phones.
 - **Data export postponed:** spec §22 lists it, but it is a privacy-law convenience, not needed for a friends-and-gym launch; revisit before opening to countries with data-portability rules.
+
+### 2026-12-15 · Dev login bypass removed
+
+The owner asked for the dev login to be removed now. Done: code, admin client, page hooks and the `.env.example` / `.env.local` setting are gone; build output contains no trace; 219 unit tests and 23 Playwright tests pass without it (the tests make their own throwaway accounts). The two Dev tester accounts remain in the database until the owner says go, because deleting accounts is a data deletion. To test the live site, use a normal account with email and password.

@@ -7,7 +7,7 @@
 - Sign-up: emailed code first, then password. The profile identity (username, name) is written only after the email is verified. An email that already has a finished account signs in instead of creating a second profile.
 - Sessions in HTTP-only cookies via `@supabase/ssr`; refreshed in the Next.js proxy.
 - Supabase Auth's built-in rate limits for OTP/sign-in stay on; captcha (Turnstile) can be enabled in Supabase if abuse appears.
-- Dev: the temporary dev login (see DECISIONS.md) skips email codes on localhost only. Real email codes need the Supabase email template to include the code, and custom SMTP before launch (built-in mailer only reaches team members and is heavily rate-limited).
+- Dev: the temporary dev login was removed on 2026-12-15 (see DECISIONS.md). Real email codes need the Supabase email template to include the code, and custom SMTP before launch (built-in mailer only reaches team members and is heavily rate-limited).
 - Email verification proves control of an inbox, not legal identity. Gmail ignores dots and "+tags", so one inbox can have many addresses: a known limit for unique-account counting, to revisit in Phase 11.
 
 ## Authorisation
@@ -151,3 +151,7 @@ Independent read-only review: **nothing exploitable.** Queue tampering can only 
 - **Forgot password:** code-based. The "send code" step answers identically for unknown addresses (no account guessing) and still relies on Supabase's email rate limits; CAPTCHA remains an open item. The new-password step requires a session created by an emailed code in the last 15 minutes (read from the token's `amr` entry) — verified live: a password session has `amr: password`, a code session `amr: otp` — and signs out other devices (`signOut({ scope: "others" })`).
 - **Account deletion:** `delete_my_account()` is `SECURITY DEFINER`, `search_path = ''`, takes no argument (it deletes `auth.uid()` only), executable by signed-in members, not by `anon`. The page asks for the current password again and the word DELETE, so an unlocked phone is not enough. Avatar files are removed through the Storage API first; if that fails nothing is deleted. Deletion cascades to every table that holds member data (checked live).
 - **Known limits:** deleting an account does not remove copies in Supabase's own backups (none exist yet) or in Vercel/Supabase logs; a deleted account's username becomes free to register again immediately.
+
+## Dev login removed (2026-12-15)
+
+The test-phase dev login (`src/features/dev-bypass/`, `src/lib/supabase/admin.ts`, the `DEV-BYPASS` hooks on /login and /register, `DEV_BYPASS_LOGIN`) is deleted. The app itself no longer contains any code that uses the Supabase secret key; only the local test tools (`tools/audit`, `tests/e2e`) read it from `.env.local`. The two `@wreptrack.test` Dev tester accounts still exist in the shared database until the owner approves deleting them.

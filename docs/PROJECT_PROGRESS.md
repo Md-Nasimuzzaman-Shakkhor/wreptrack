@@ -206,3 +206,7 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 - **Delete account:** Profile → "Delete my account" → password + typing DELETE. The app checks the password again, removes the avatar files from Storage, then calls the new database function `delete_my_account()` (migration 20, applied with owner approval; `SECURITY DEFINER`, deletes only the caller, not callable by anonymous visitors). Everything attached cascades; a gym the member requested stays with no owner; friends are untouched. This needs no service key, so it survives removing the dev login.
 - **Tests:** 228 unit tests (9 new); 4 new Playwright tests (23 total): a full forgot-password journey including "old password dead, other phone signed out" and "a normal password session is refused", and a full-life account deletion proof (workout, record, custom exercise, gym, friend, avatar file: all gone, friend and gym intact, login impossible). Database audit now 102 checks (delete function: anon refused, deletes only the caller).
 - **Not built:** data export ("download my data").
+
+### Dev login removed (2026-12-15)
+
+Removed the temporary dev login (code, hooks, admin client, setting). 219 unit tests and 23 Playwright tests pass; the production build has no trace of it. **Still open:** delete the two Dev tester accounts from the live database (owner's go), and rotate the Supabase secret key.

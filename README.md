@@ -18,6 +18,8 @@ Next.js 16 · TypeScript · Tailwind CSS 4 · shadcn/ui · Recharts · Supabase 
 npm install
 cp .env.example .env.local   # then fill in your Supabase URL + publishable key
 npm run dev
+npm run audit:db   # live database / RLS audit (throwaway users, needs .env.local)
+npm run test:e2e   # Playwright (real browser); E2E_BASE_URL=http://localhost:3100 for a production build
 ```
 
 ## Documentation

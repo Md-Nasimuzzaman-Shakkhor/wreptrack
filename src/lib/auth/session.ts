@@ -12,6 +12,7 @@ export type MyProfile = {
   weight_unit: "kg" | "lb";
   weekly_target: number;
   onboarding_completed_at: string | null;
+  account_status: string;
   created_at: string;
 };
 
@@ -29,7 +30,7 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
   const { data } = await supabase
     .from("profiles")
     .select(
-      "id, username, display_name, wrepcheck_id, avatar_path, weight_unit, weekly_target, onboarding_completed_at, created_at",
+      "id, username, display_name, wrepcheck_id, avatar_path, weight_unit, weekly_target, onboarding_completed_at, account_status, created_at",
     )
     .eq("id", user.id)
     .maybeSingle();
@@ -40,6 +41,8 @@ export const getMyProfile = cache(async (): Promise<MyProfile | null> => {
 export async function requireOnboardedProfile(): Promise<MyProfile> {
   const profile = await getMyProfile();
   if (!profile) redirect("/login");
+  // an account an admin has suspended or closed is signed out (a route handler can clear the cookies; a page cannot)
+  if (profile.account_status !== "active") redirect("/auth/unavailable");
   if (!profile.onboarding_completed_at) redirect("/onboarding/gym");
   return profile;
 }

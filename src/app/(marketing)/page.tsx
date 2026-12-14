@@ -109,7 +109,7 @@ export default function LandingPage() {
           <ol className="mt-10 grid gap-px overflow-hidden rounded-sm border border-gunmetal bg-gunmetal sm:grid-cols-2 lg:grid-cols-5">
             {loop.map(([title, body], i) => (
               <li key={title} className="relative bg-obsidian p-6">
-                <span className="font-numeric text-6xl text-gunmetal" aria-hidden>
+                <span className="font-numeric text-6xl text-steel" aria-hidden>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="mt-2 font-heading text-2xl text-platinum">{title}</h3>

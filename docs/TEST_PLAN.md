@@ -112,3 +112,11 @@ Automated: `src/features/offline/queue.test.ts` (20) and `input-draft.test.ts` (
 Real browser (Edge, Dev tester 2, 31 checks, all cleaned up afterwards): see PROJECT_PROGRESS Phase 10. Production build (15 checks): service worker, cache contents (public static only), offline page, manifest, icons, head tags, `sw.js` headers.
 
 Not automated: the real install prompt (cannot be driven headless); Lighthouse PWA/performance audit; Playwright e2e suite; testing on a real phone with a real poor connection.
+
+## Security and testing audit (Phase 11)
+
+- **Database audit** — `npm run audit:db` (live project, throwaway users): 98 checks (structure, outsider read/write refusal on every table, admin-only fields, database-enforced workout rules, friendships only through functions, stranger/friend privacy matrix, auth data and avatar storage, gym creator privacy, routine bounds). Exit code is not used; read the `FAIL` lines. Two checks are marked KNOWN-OPEN (avatar naming/quota).
+- **Playwright e2e** — `npm run test:e2e` (19 tests, real Edge): auth guards and HttpOnly cookies; core loop with keep-best and draft-never-counts; member counter equals the database number on every main page; layout at 360/375/390/430/768/1440; friend request flow with no email shown; offline save and sync. Run against a production build with `E2E_BASE_URL=http://localhost:3100`. They share the single Supabase project and clean up their own accounts.
+- **Lighthouse (mobile, production build):** `/login` and `/register` 100/100/100/100; `/` performance 92, accessibility 91 → 100 after two fixes (logo label, step-number contrast; re-measured), best practices 100, SEO 100.
+- **Unit/interface tests:** 219 (Vitest).
+- **Still manual / not run:** a real iPhone, real poor-network conditions, Lighthouse on signed-in pages, the coverage reviewer's remaining gaps (mocked tests for `saveWeight`/`completeWorkout`/auth actions, week-boundary tests on Bangladesh time, member-counter cache/error path).

@@ -202,3 +202,12 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 - **Queue entries carry the user id** and are only sent by that account. After logout the entries stay (not lost) and wait for that same person.
 - **A refused weight is never discarded silently:** it stays on the phone as SYNC FAILED until the person presses Retry or Discard.
 - **Install:** a button on Profile uses the browser's install offer when it exists; iPhone has no such offer, so a how-to is shown. Nothing nags on every page.
+
+### 2026-12-15 · Phase 11 — audit decisions
+
+- **The audit is a script, not a one-off.** `tools/audit/db-audit.mjs` re-checks the live rules (RLS, grants, functions, privacy) with throwaway users, so any later migration can be re-audited in minutes. A finding is reproduced by a failing check first, then fixed.
+- **A failed hardening step is rolled back, not patched blind.** Migration 18's stricter avatar upload policy made every upload fail; migration 19 restored the original rule rather than guessing again on the live database. The stricter rule waits for a scratch project (open item 1 in SECURITY_NOTES).
+- **CSP allows `'unsafe-inline'` scripts/styles.** Next.js writes inline start-up scripts; a nonce would force every page to render per request and break our caching. The policy still blocks any script from another site, framing and form posts elsewhere. Revisit if the app stops using cached components.
+- **Session cookies are HttpOnly** because no code in the browser needs them (there is no browser Supabase client). If one is ever added, this must be reconsidered deliberately.
+- **A suspended account is signed out by the app** (`/auth/unavailable`) and cannot log in; database-level enforcement waits for an admin tool.
+- **e2e tests make their own accounts** through the service key in `.env.local` (never the dev-bypass, which will be deleted before launch).

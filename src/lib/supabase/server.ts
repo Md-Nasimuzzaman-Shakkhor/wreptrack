@@ -18,7 +18,9 @@ export async function createClient() {
       getAll: () => cookieStore.getAll(),
       setAll: (list) => {
         try {
-          list.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+          list.forEach(({ name, value, options }) =>
+            cookieStore.set(name, value, { ...options, httpOnly: true }),
+          );
         } catch {
           // Called from a Server Component (read-only cookies). The proxy refreshes the session instead.
         }

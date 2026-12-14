@@ -22,7 +22,8 @@ export function Wordmark({ className, withMark = true, size = "md" }: WordmarkPr
       {withMark && (
         <Monogram title={null} compact={size === "sm"} className={size === "sm" ? undefined : s.mark} />
       )}
-      <span className={cn("font-display leading-none tracking-[0.02em]", s.text)} aria-label="WRepTrack">
+      <span className={cn("font-display leading-none tracking-[0.02em]", s.text)}>
+        <span className="sr-only">WRepTrack</span>
         <span className="text-metal" aria-hidden>
           WREP
         </span>

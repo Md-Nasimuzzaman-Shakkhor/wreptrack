@@ -119,24 +119,19 @@ export async function setPasswordAndIdentity(_prev: FormState, formData: FormDat
 
   const { data: existing } = await supabase
     .from("profiles")
-    .select("username, display_name")
+    .select("username, display_name, onboarding_completed_at")
     .eq("id", auth.user.id)
     .maybeSingle();
+  // Only people who are still signing up may set a password here. Changing a password later needs its own
+  // "enter your current password" step (not built yet), otherwise a borrowed session could take the account over.
+  if (existing?.onboarding_completed_at) redirect("/home");
   const finalUsername = existing?.username ?? username;
   const finalName = existing?.display_name ?? displayName;
   if (!finalName) redirect("/register");
   if (!finalUsername) return { ok: false, fieldErrors: { username: "Choose a username." } };
 
-  const { error: pwError } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (pwError) {
-    return {
-      ok: false,
-      error: /same|different/i.test(pwError.message)
-        ? "Choose a different password."
-        : "We couldn't set your password. Please try again.",
-    };
-  }
-
+  // Save the username first: if someone else just took it, the password stays untouched and the person can simply
+  // pick another username and press the button again with the same password.
   const { error: profileError } = await supabase
     .from("profiles")
     .update({ username: finalUsername, display_name: finalName })
@@ -151,6 +146,12 @@ export async function setPasswordAndIdentity(_prev: FormState, formData: FormDat
     return { ok: false, error: "We couldn't save your profile. Please try again." };
   }
 
+  const { error: pwError } = await supabase.auth.updateUser({ password: parsed.data.password });
+  // "same password" only happens when an earlier try already set exactly this password: that is a success.
+  if (pwError && !/same/i.test(pwError.message)) {
+    return { ok: false, error: "We couldn't set your password. Please try again." };
+  }
+
   await clearPendingSignup();
   redirect("/onboarding/gym");
 }
@@ -162,7 +163,7 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
   if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors, values: { email: raw.email } };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.password,
   });
@@ -175,6 +176,16 @@ export async function login(_prev: FormState, formData: FormData): Promise<FormS
         : "Email or password is incorrect.",
       values: { email: raw.email },
     };
+  }
+  // A suspended or closed account cannot start a session.
+  const { data: me } = await supabase
+    .from("profiles")
+    .select("account_status")
+    .eq("id", signedIn.user.id)
+    .maybeSingle();
+  if (me && me.account_status !== "active") {
+    await supabase.auth.signOut();
+    return { ok: false, error: "This account isn't available.", values: { email: raw.email } };
   }
   redirect("/home");
 }

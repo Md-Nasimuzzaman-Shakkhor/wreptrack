@@ -2,13 +2,36 @@
 
 import { useActionState, useState } from "react";
 import { FormError, SubmitButton } from "@/components/forms/fields";
+import { dropWaiting } from "@/features/offline/sync";
 import { correctWeight, type CorrectState } from "../actions";
 import type { Unit } from "../weight";
 import { UnitPicker } from "./unit-picker";
 
 /** Exact correction of a saved weight (may be lower). For typos only; normal saves keep the best weight. */
-export function CorrectForm({ recordId, weight, unit }: { recordId: string; weight: number; unit: Unit }) {
-  const [state, action] = useActionState(correctWeight, { ok: false } as CorrectState);
+export function CorrectForm({
+  recordId,
+  weight,
+  unit,
+  userId,
+  sessionId,
+  exerciseId,
+}: {
+  recordId: string;
+  weight: number;
+  unit: Unit;
+  userId: string | null;
+  sessionId: string;
+  exerciseId: string;
+}) {
+  const [state, action] = useActionState(
+    async (prev: CorrectState, formData: FormData) => {
+      const next = await correctWeight(prev, formData);
+      // an exact correction wins over any older weight still waiting on this phone
+      if (next.ok) dropWaiting(userId, sessionId, exerciseId);
+      return next;
+    },
+    { ok: false } as CorrectState,
+  );
   const [value, setValue] = useState(String(weight));
   const [u, setU] = useState<Unit>(unit);
   return (

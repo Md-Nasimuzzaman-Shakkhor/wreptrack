@@ -116,3 +116,13 @@ No cross-user read or write path found. Fixed: object-prototype keys (`construct
 3. **Sharing weights AND charts reveals training dates** for that exercise even when "who sees that I trained" is Only me (a chart needs dates). The privacy screen says so.
 4. **The weekly goal number appears on the weekly ranking** for friends who share their activity, even if their profile details are private (it is what makes the percentage understandable). The privacy screen says so.
 5. **`public` means every signed-in member**, including not-yet-onboarded accounts that can call the compare functions with a user id; nothing beyond the owner's stated setting is exposed.
+
+## Phase 10 — PWA and offline weights (2026-12-15)
+
+Independent read-only review: **nothing exploitable.** Queue tampering can only make the person's OWN account save its own weights (the replay goes through the same server action, Zod validation, RLS and `save_exercise_record`); another account's entries are never sent or shown; stored text is rendered as plain text; the service worker only stores public static files and the offline page.
+
+**Fixed after the review:** (1) an online save or an exact "Correct" now removes older weights still waiting for that exercise, so a late replay cannot undo what the person chose; (2) the cache trim could evict the offline page, so the precached files are now never trimmed; (3) responses that are not a plain 200 (partial, redirected) and URLs with a query string are no longer cached; (4) stored error text is bounded to 200 characters; (5) the login-check exclusions in `src/proxy.ts` are anchored (`sw\.js$`, `offline\.html$`, `exercises/….svg$`; my first anchoring was too narrow and would have sent illustrations to login, caught by a check before release); (6) a worker left over from an earlier production run is removed in development.
+
+**Accepted for now:** the queue and typed-weight drafts stay on the phone after logout (deleting them would lose weights; they are only ever sent by the same account and are readable only with device access); when the login has expired, queued weights wait quietly until the next sign-in (the 20-second retry keeps asking the server, which is cheap); two tabs can overwrite each other's queue changes (harmless because the save is idempotent); abandoned typed-weight drafts are tiny and never pruned.
+
+**For the Phase 11 audit:** no Content-Security-Policy or other security headers are set anywhere yet (pre-existing, matters more now that a worker exists); consider `X-Content-Type-Options`, `Referrer-Policy` and a CSP.

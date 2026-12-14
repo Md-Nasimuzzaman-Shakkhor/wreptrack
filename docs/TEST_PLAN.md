@@ -104,3 +104,11 @@ Browser (real Edge, Dev tester 1 and 2, 51 checks): add → banner and "waiting"
 Not yet automated: Playwright e2e suite; notifications (not built).
 
 After the security review (migration 17, 20 more live checks, throwaway users deleted): search finds mixed-case and ALL-CAPS usernames with lower- or upper-case text and lists an exact match first; discovery functions return nothing to a not-onboarded or suspended caller; a pending gym's name and city never show on a profile while a verified gym's do; ask-back, accept, decline and a simultaneous B⇄K request still end as exactly one accepted row; all 12 functions still refuse logged-out visitors. Not tested live: the 200-friend cap for the OTHER person (needs ~200 accounts); it is covered by reading the function and by the 30-request check.
+
+## Mobile and PWA (Phase 10)
+
+Automated: `src/features/offline/queue.test.ts` (20) and `input-draft.test.ts` (5): queueing and validation (refuses negative/too heavy/text/bad ids; allows 0; same id twice = one entry; cap of 100; storage blocked is reported), damaged or hostile stored data, oldest-first sending, stop at the first network failure, thrown errors count as network failure, refusal marks failed and carries on, failed entries are not retried by themselves, only my entries are sent, an entry another tab already sent is not sent again, Retry / Discard, the four status words.
+
+Real browser (Edge, Dev tester 2, 31 checks, all cleaned up afterwards): see PROJECT_PROGRESS Phase 10. Production build (15 checks): service worker, cache contents (public static only), offline page, manifest, icons, head tags, `sw.js` headers.
+
+Not automated: the real install prompt (cannot be driven headless); Lighthouse PWA/performance audit; Playwright e2e suite; testing on a real phone with a real poor connection.

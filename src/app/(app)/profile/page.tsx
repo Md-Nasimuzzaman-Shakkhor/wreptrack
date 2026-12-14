@@ -4,6 +4,7 @@ import { BadgeCheck, LogOut, MapPin, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { UserAvatar } from "@/components/app-shell/user-avatar";
 import { SignatureTechLockup } from "@/components/brand/signature-tech";
+import { InstallApp } from "@/components/pwa/install-app";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { logout } from "@/features/auth/actions";
 import { getUser, requireOnboardedProfile } from "@/lib/auth/session";
@@ -71,6 +72,7 @@ async function ProfileCard() {
       >
         <ShieldCheck aria-hidden /> Privacy &amp; sharing
       </Link>
+      <InstallApp />
       <form action={logout}>
         <Button type="submit" variant="outline" size="lg" className="w-full">
           <LogOut aria-hidden /> Log out

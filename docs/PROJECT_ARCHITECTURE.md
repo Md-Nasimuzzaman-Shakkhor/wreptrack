@@ -108,12 +108,18 @@ draft ──complete──► completed
 - Completing stamps `completed_at`, sets `session_date`, invalidates home/progress caches, and makes it visible to
   friends according to privacy.
 
-## 7. Offline drafts (Phase 10)
+## 7. Offline weights and the app shell (Phase 10)
 
-- Pending saves are written to IndexedDB with a client-generated UUID (`client_mutation_id`).
-- A small sync queue replays them when online; the server upsert is idempotent (same session + exercise → max), so
-  replays can't duplicate. Status chip: SAVED / SAVING / OFFLINE DRAFT / SYNC FAILED.
-- Service worker caches the app shell and exercise illustrations only — never personal API responses.
+- Only **"Save weight"** works offline. With no signal the weight is kept in the phone's `localStorage`
+  (`wreptrack.offline-queue.v1`, max 100 entries, each tagged with the user id) and shown as **OFFLINE DRAFT**.
+- `src/features/offline/queue.ts` (pure logic, tested) decides ordering, retry and failure; `sync.ts` plugs in the
+  browser (storage, online/offline events, the SAME `saveWeight` server action). Replays are safe because
+  `save_exercise_record` keeps the best weight. A refusal becomes **SYNC FAILED** (Retry / Discard); sending shows **SAVING**.
+- One status bar (`sync-banner.tsx`) sits at the top of every signed-in page, so waiting weights go out from any page.
+- A weight typed but not saved is remembered per workout and exercise (`input-draft.ts`) and cleared on save.
+- `public/sw.js` caches only public static files (`/_next/static`, `/exercises/*.svg`, icons) and `/offline.html`; it never
+  caches pages, API answers, account data or POSTs. Production only. `next.config.ts` serves `sw.js` and `offline.html`
+  with no-cache; `src/proxy.ts` excludes them (and `.svg`) from the login check.
 
 ## 8. Exercise illustrations
 

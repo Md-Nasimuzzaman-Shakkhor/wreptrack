@@ -66,8 +66,8 @@ async function SearchResults({ q }: { q: string }) {
   const returnTo = `/friends?q=${encodeURIComponent(q)}`;
   return people.length === 0 ? (
     <p className="steel-panel p-4 text-sm text-steel">
-      No one found for “{q}”. Check the spelling, or ask your friend for their WRepCheck ID (it&apos;s on their
-      Profile).
+      No one found for “{q}”. Check the spelling, or ask your friend for their WRepCheck ID (it&apos;s on
+      their Profile).
     </p>
   ) : (
     <PeopleList title="Results">

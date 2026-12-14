@@ -99,6 +99,7 @@ async function LogView({
           exerciseId={ex.id}
           defaultUnit={profile?.weight_unit ?? "kg"}
           saved={ex.record ? { weight: ex.record.weight, unit: ex.record.unit } : null}
+          userId={profile?.id ?? null}
         />
       ) : (
         <p className="steel-panel p-4 text-sm text-steel">
@@ -112,7 +113,14 @@ async function LogView({
             Wrong number? Correct or remove it
           </summary>
           <div className="mt-3 space-y-4">
-            <CorrectForm recordId={ex.record.id} weight={ex.record.weight} unit={ex.record.unit} />
+            <CorrectForm
+              recordId={ex.record.id}
+              weight={ex.record.weight}
+              unit={ex.record.unit}
+              userId={profile?.id ?? null}
+              sessionId={session.id}
+              exerciseId={ex.id}
+            />
             <ConfirmDelete
               action={deleteRecord}
               hidden={{ recordId: ex.record.id, sessionId: session.id, slug: ex.slug }}

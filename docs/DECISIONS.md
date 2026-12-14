@@ -191,3 +191,14 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 - **Week, "today" and "yesterday" on the Friends page use the server's UTC date** (same documented limit as Phase 8; Bangladesh is UTC+6).
 - **Notifications are NOT built.** The header bell is still inactive; requests are visible on the Friends page. The `user_notifications` table in the plan stays unbuilt until it is needed.
 - **Review fixes (migration 17):** usernames are matched case-insensitively (the column is citext, so it keeps the capitals typed); the friend cap is checked for both people with locks taken in sorted order; a pending gym is never shown on a profile; discovery needs a finished, active caller. **Accepted:** no search or re-request rate limit yet, WRepCheck ID is not a secret, charts reveal training dates, the weekly goal shows on the ranking (see SECURITY_NOTES).
+
+### 2026-12-15 · Phase 10 — Mobile and PWA decisions
+
+- **Offline = saving a weight, nothing more.** The spec warns against complicated offline sync. Only "Save weight" is queued, because the server's save keeps the BEST weight and is safe to repeat. Correct, Delete, Complete and Discard are NOT queued: replaying them out of order could undo something. They show the normal "no connection" error.
+- **No second storage engine.** The queue lives in the phone's `localStorage` (a few small entries, hard cap of 100), not IndexedDB: simpler, synchronous, enough for this volume. The `client_mutation_id` idea in ARCHITECTURE §7 is replaced by the idempotent save itself.
+- **The service worker keeps only public static files** and one offline page. Pages, server answers and personal data are never cached, so a shared phone cannot show someone else's data offline. The offline page is a plain static file so it can always be served.
+- **Production only:** the worker is not registered in `npm run dev`, because a dev worker serves stale files and confuses debugging.
+- **One status bar for the whole signed-in app** (OFFLINE DRAFT / SAVING / SYNC FAILED / Offline) so waiting weights go out as soon as ANY page is open.
+- **Queue entries carry the user id** and are only sent by that account. After logout the entries stay (not lost) and wait for that same person.
+- **A refused weight is never discarded silently:** it stays on the phone as SYNC FAILED until the person presses Retry or Discard.
+- **Install:** a button on Profile uses the browser's install offer when it exists; iPhone has no such offer, so a how-to is shown. Nothing nags on every page.

@@ -92,6 +92,10 @@ export const setPasswordSchema = z
   .object({ password: passwordSchema, confirm: z.string(), username: usernameSchema.optional() })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords don't match." });
 
+export const resetPasswordSchema = z
+  .object({ password: passwordSchema, confirm: z.string() })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "Passwords don't match." });
+
 /** Cookie that carries sign-up details between steps (httpOnly; never put in the URL). */
 export const pendingSignupSchema = z.object({
   email: emailSchema,

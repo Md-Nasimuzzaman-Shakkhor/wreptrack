@@ -33,6 +33,14 @@ export function LoginForm() {
         required
       />
       <SubmitButton pendingLabel="Signing in…">Log in</SubmitButton>
+      <p className="text-center text-sm">
+        <Link
+          href="/forgot-password"
+          className="inline-flex min-h-11 items-center text-titanium underline underline-offset-4 hover:text-platinum"
+        >
+          Forgot password?
+        </Link>
+      </p>
       <p className="text-center text-sm text-steel">
         New here?{" "}
         <Link href="/register" className="text-titanium underline underline-offset-4 hover:text-platinum">

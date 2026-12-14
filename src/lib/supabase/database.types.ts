@@ -513,6 +513,10 @@ export type Database = {
         Args: { p_days: Json; p_name: string; p_template_key: string };
         Returns: string;
       };
+      delete_my_account: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       delete_split: { Args: { p_split: string }; Returns: undefined };
       friend_exercise_history: {
         Args: { p_exercise: string; p_friend: string };

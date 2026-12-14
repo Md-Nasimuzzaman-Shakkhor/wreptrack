@@ -3,8 +3,17 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { FormState } from "@/components/forms/fields";
+import { clearPendingReset, getPendingReset, setPendingReset } from "./pending-reset";
 import { clearPendingSignup, getPendingSignup, setPendingSignup } from "./pending-signup";
-import { otpSchema, parseLogin, parseRegister, setPasswordSchema } from "./schemas";
+import { hasRecentOtp } from "./recent-otp";
+import {
+  emailSchema,
+  otpSchema,
+  parseLogin,
+  parseRegister,
+  resetPasswordSchema,
+  setPasswordSchema,
+} from "./schemas";
 
 function fieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
   const out: Record<string, string> = {};
@@ -195,4 +204,101 @@ export async function logout() {
   await supabase.auth.signOut();
   await clearPendingSignup(); // do not leave half-finished sign-up details on a shared device
   redirect("/");
+}
+
+// ───────────── Forgot password: email → emailed code → new password ─────────────
+
+/** True only for "slow down" answers; every other answer looks the same to the visitor. */
+function isRateLimit(error: { message: string; status?: number; code?: string }): boolean {
+  return (
+    error.code === "over_email_send_rate_limit" ||
+    error.status === 429 ||
+    /rate|too many|seconds/i.test(error.message)
+  );
+}
+
+/** Step 1 — ask for a code. The answer never says whether the address has an account (no account guessing). */
+export async function requestPasswordReset(_prev: FormState, formData: FormData): Promise<FormState> {
+  const raw = str(formData, "email");
+  const email = emailSchema.safeParse(raw);
+  if (!email.success)
+    return {
+      ok: false,
+      fieldErrors: { email: raw.trim() ? email.error.issues[0].message : "Enter your email address." },
+      values: { email: raw },
+    };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: email.data,
+    options: { shouldCreateUser: false },
+  });
+  if (error && isRateLimit(error))
+    return {
+      ok: false,
+      error: "Too many emails sent. Wait a few minutes, then try again.",
+      values: { email: raw },
+    };
+  if (error) console.error("[auth] reset code not sent:", { code: error.code, status: error.status });
+  await setPendingReset(email.data);
+  redirect("/forgot-password/code");
+}
+
+export async function resendResetCode(): Promise<FormState> {
+  const pending = await getPendingReset();
+  if (!pending) redirect("/forgot-password");
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithOtp({
+    email: pending.email,
+    options: { shouldCreateUser: false },
+  });
+  if (error && isRateLimit(error))
+    return { ok: false, error: "Too many emails sent. Wait a few minutes, then try again." };
+  return { ok: true, error: undefined };
+}
+
+/** Step 2 — check the code. Success signs the person in with a fresh code-based session. */
+export async function verifyResetCode(_prev: FormState, formData: FormData): Promise<FormState> {
+  const pending = await getPendingReset();
+  if (!pending) redirect("/forgot-password");
+  const code = otpSchema.safeParse(str(formData, "code"));
+  if (!code.success) return { ok: false, fieldErrors: { code: code.error.issues[0].message } };
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({
+    email: pending.email,
+    token: code.data,
+    type: "email",
+  });
+  if (error || !data.user) return { ok: false, fieldErrors: { code: "That code is wrong or has expired." } };
+  redirect("/reset-password");
+}
+
+/** Step 3 — choose the new password. Only allowed right after an emailed code, and it signs out every other device. */
+export async function resetPassword(_prev: FormState, formData: FormData): Promise<FormState> {
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect("/forgot-password");
+  const { data: claims } = await supabase.auth.getClaims();
+  if (!hasRecentOtp((claims?.claims as { amr?: unknown } | undefined)?.amr, Date.now()))
+    return {
+      ok: false,
+      error: "For your safety this step needs a fresh email code. Start again from Forgot password.",
+    };
+
+  const parsed = resetPasswordSchema.safeParse({
+    password: str(formData, "password"),
+    confirm: str(formData, "confirm"),
+  });
+  if (!parsed.success) return { ok: false, fieldErrors: fieldErrors(parsed.error.issues) };
+
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error)
+    return {
+      ok: false,
+      error: /same|different/i.test(error.message)
+        ? "Choose a different password."
+        : "We couldn't set your password. Please try again.",
+    };
+  await supabase.auth.signOut({ scope: "others" }); // a stolen session on another device stops working
+  await clearPendingReset();
+  redirect("/home");
 }

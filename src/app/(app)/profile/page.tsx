@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { BadgeCheck, LogOut, MapPin, ShieldCheck } from "lucide-react";
+import { BadgeCheck, LogOut, MapPin, ShieldCheck, Trash2 } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { UserAvatar } from "@/components/app-shell/user-avatar";
 import { SignatureTechLockup } from "@/components/brand/signature-tech";
@@ -78,6 +78,12 @@ async function ProfileCard() {
           <LogOut aria-hidden /> Log out
         </Button>
       </form>
+      <Link
+        href="/profile/delete"
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 text-sm text-steel underline underline-offset-4 hover:text-platinum"
+      >
+        <Trash2 className="size-4" aria-hidden /> Delete my account
+      </Link>
     </div>
   );
 }

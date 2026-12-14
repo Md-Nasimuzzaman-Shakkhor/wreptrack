@@ -120,3 +120,8 @@ Not automated: the real install prompt (cannot be driven headless); Lighthouse P
 - **Lighthouse (mobile, production build):** `/login` and `/register` 100/100/100/100; `/` performance 92, accessibility 91 → 100 after two fixes (logo label, step-number contrast; re-measured), best practices 100, SEO 100.
 - **Unit/interface tests:** 219 (Vitest).
 - **Still manual / not run:** a real iPhone, real poor-network conditions, Lighthouse on signed-in pages, the coverage reviewer's remaining gaps (mocked tests for `saveWeight`/`completeWorkout`/auth actions, week-boundary tests on Bangladesh time, member-counter cache/error path).
+
+## Forgot password and account deletion (Phase 12 follow-up)
+
+Automated: `src/features/auth/recent-otp.test.ts` (6) and `src/features/account/schemas.test.ts` (3). Playwright `forgot-password.spec.ts`: unknown address gets the same screen; wrong code refused; short password refused; new password works, old one does not, another signed-in phone is signed out; a password session and a visitor cannot use the reset step. Playwright `account-deletion.spec.ts`: wrong password and wrong word refused; the right ones delete the account, workouts, records, custom exercise, gym membership, friendships and avatar files, keep the friend and the requested gym (owner removed), and the old login fails. `npm run audit:db`: anon cannot call `delete_my_account`; a member deletes only themselves.
+Not automated: the real emailed code (the tests make codes with the admin API so no email is sent).

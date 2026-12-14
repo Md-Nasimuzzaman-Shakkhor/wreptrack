@@ -23,6 +23,17 @@ export function adminClient(): SupabaseClient {
   });
 }
 
+/** A client that acts AS the member (publishable key + their own login), the way the app does. */
+export async function memberClient(a: Account): Promise<SupabaseClient> {
+  const e = env();
+  const c = createClient(e.NEXT_PUBLIC_SUPABASE_URL, e.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false },
+  });
+  const { error } = await c.auth.signInWithPassword({ email: a.email, password: a.password });
+  if (error) throw new Error("could not sign in as member: " + error.message);
+  return c;
+}
+
 /** The count as a signed-in member gets it from the database (the service key is not allowed to call it). */
 export async function memberCountAs(a: Account): Promise<number> {
   const e = env();

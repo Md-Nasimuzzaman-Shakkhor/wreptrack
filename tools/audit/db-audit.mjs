@@ -603,6 +603,24 @@ try {
     .update({ weights_visibility: "private", charts_visibility: "private", activity_visibility: "friends" })
     .eq("id", A.id);
 
+  // ───────────── account deletion function ─────────────
+  console.log("\n== Account deletion function ==");
+  const anonDel = await anon.rpc("delete_my_account");
+  ok(
+    !!anonDel.error,
+    `an anonymous visitor cannot call delete_my_account (${anonDel.error?.code ?? "NOT refused"})`,
+  );
+  const cDel = await C.client.rpc("delete_my_account");
+  ok(!cDel.error, `a member can delete their own account (${cDel.error?.code ?? "ok"})`);
+  const cGone = (await admin.auth.admin.getUserById(C.id)).data.user;
+  const aStays = (await admin.auth.admin.getUserById(A.id)).data.user;
+  const bStays = (await admin.auth.admin.getUserById(B.id)).data.user;
+  ok(cGone === null && !!aStays && !!bStays, "...and only that member: the other accounts are untouched");
+  const friendRows =
+    (await admin.from("friendships").select("id").or(`requester_id.eq.${C.id},addressee_id.eq.${C.id}`))
+      .data ?? [];
+  ok(friendRows.length === 0, "...and their friendships went with them");
+
   // ───────────── auth data is not exposed ─────────────
   console.log("\n== Auth data and storage ==");
   const authSchema = await fetch(`${URL_}/rest/v1/users?select=*`, {

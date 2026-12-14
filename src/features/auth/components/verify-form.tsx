@@ -2,12 +2,19 @@
 
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { FormError, SubmitButton, TextField, initialFormState } from "@/components/forms/fields";
-import { resendOtp, verifyOtp } from "../actions";
+import { resendOtp, resendResetCode, verifyOtp, verifyResetCode } from "../actions";
 
 const COOLDOWN = 60;
 
-export function VerifyForm({ maskedEmail }: { maskedEmail: string }) {
-  const [state, action] = useActionState(verifyOtp, initialFormState);
+export function VerifyForm({
+  maskedEmail,
+  mode = "signup",
+}: {
+  maskedEmail: string;
+  mode?: "signup" | "reset";
+}) {
+  const reset = mode === "reset";
+  const [state, action] = useActionState(reset ? verifyResetCode : verifyOtp, initialFormState);
   const [seconds, setSeconds] = useState(COOLDOWN);
   const [resendMsg, setResendMsg] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -21,8 +28,10 @@ export function VerifyForm({ maskedEmail }: { maskedEmail: string }) {
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-steel">
-        Enter the code we emailed to <span className="font-semibold text-titanium">{maskedEmail}</span>. It
-        can take a minute; check spam or promotions too.
+        {reset ? "If an account exists for " : "Enter the code we emailed to "}
+        <span className="font-semibold text-titanium">{maskedEmail}</span>
+        {reset ? ", we sent a code. Enter it below." : "."} It can take a minute; check spam or promotions
+        too.
       </p>
       <form action={action} className="space-y-4" noValidate>
         <FormError message={state.error} />
@@ -47,7 +56,7 @@ export function VerifyForm({ maskedEmail }: { maskedEmail: string }) {
           disabled={seconds > 0 || pending}
           onClick={() =>
             startTransition(async () => {
-              const res = await resendOtp();
+              const res = await (reset ? resendResetCode() : resendOtp());
               setResendMsg(res.error ?? "New code sent.");
               if (!res.error) setSeconds(COOLDOWN);
             })
@@ -57,7 +66,7 @@ export function VerifyForm({ maskedEmail }: { maskedEmail: string }) {
           {seconds > 0 ? `Resend code in ${seconds}s` : "Resend code"}
         </button>
         <a
-          href="/register"
+          href={reset ? "/forgot-password" : "/register"}
           className="min-h-11 content-center text-steel underline underline-offset-4 hover:text-platinum"
         >
           Wrong email?

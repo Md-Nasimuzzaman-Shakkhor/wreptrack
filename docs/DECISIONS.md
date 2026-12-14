@@ -219,3 +219,10 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 - **Health check touches no database.** `/api/health` only says the app answers; it cannot be used to put load on Supabase.
 - **No outside monitoring service is connected** without the owner's approval; free Vercel and Supabase logs are the monitoring for now.
 - **Dev bypass removal is the owner's call.** It is the owner's fast test login, so it is removed on the owner's go, not automatically.
+
+### 2026-12-15 · Forgot password, account deletion and data export
+
+- **Reset uses the same code emails as sign-up** (`signInWithOtp` with `shouldCreateUser: false`), so there is no second email template and no link to click. The answer is identical for unknown addresses.
+- **Deletion goes through a database function, not the service key.** `delete_my_account()` deletes only the caller, so the app needs no secret key for it and the dev bypass (the only other user of the key) can be deleted without breaking it. Avatar files are removed first through the Storage API because SQL cannot remove the files safely.
+- **Typed DELETE + password** protects against accidents and borrowed phones.
+- **Data export postponed:** spec §22 lists it, but it is a privacy-law convenience, not needed for a friends-and-gym launch; revisit before opening to countries with data-portability rules.

@@ -230,3 +230,7 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 ### 2026-12-15 · Dev login bypass removed
 
 The owner asked for the dev login to be removed now. Done: code, admin client, page hooks and the `.env.example` / `.env.local` setting are gone; build output contains no trace; 219 unit tests and 23 Playwright tests pass without it (the tests make their own throwaway accounts). The two Dev tester accounts remain in the database until the owner says go, because deleting accounts is a data deletion. To test the live site, use a normal account with email and password.
+
+### 2026-12-15 · Dev tester accounts deleted
+
+At the owner's request the two `@wreptrack.test` accounts (dev-tester-1 and dev-tester-2) were deleted from the live database by exact id and email. Their sessions, records and one friendship (with the owner's own account) cascaded away. Verified afterwards: 0 test users, 0 test profiles, 0 leftover sessions/records/friendships, 5 real accounts remain, the verified member count is unchanged at 4. Two pending test gyms they had requested ("Test Iron Gym", "Steel Works Gym") were left without an owner or members, then deleted at the owner's request the same day (guarded: only if still pending, ownerless and empty).

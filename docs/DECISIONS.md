@@ -234,3 +234,7 @@ The owner asked for the dev login to be removed now. Done: code, admin client, p
 ### 2026-12-15 · Dev tester accounts deleted
 
 At the owner's request the two `@wreptrack.test` accounts (dev-tester-1 and dev-tester-2) were deleted from the live database by exact id and email. Their sessions, records and one friendship (with the owner's own account) cascaded away. Verified afterwards: 0 test users, 0 test profiles, 0 leftover sessions/records/friendships, 5 real accounts remain, the verified member count is unchanged at 4. Two pending test gyms they had requested ("Test Iron Gym", "Steel Works Gym") were left without an owner or members, then deleted at the owner's request the same day (guarded: only if still pending, ownerless and empty).
+
+### 2026-12-15 · Supabase secret key rotated
+
+The old secret key (named `default`) had been visible in a screenshot, so it was replaced: the owner created a new secret key named `local_tools`, Claude wrote it into the git-ignored `.env.local` through the Supabase CLI without printing it, the database audit (102 checks) and four Playwright tests passed with it, and only then did the owner delete the old key. The Supabase key list now shows the legacy `anon`/`service_role` pair, the publishable key and `local_tools`. Key names may contain only lowercase letters, digits and underscores. The live site never used the secret key.

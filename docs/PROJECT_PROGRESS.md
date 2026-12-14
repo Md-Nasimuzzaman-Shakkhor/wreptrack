@@ -212,3 +212,5 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 Removed the temporary dev login (code, hooks, admin client, setting). 219 unit tests and 23 Playwright tests pass; the production build has no trace of it. **Still open:** delete the two Dev tester accounts from the live database (owner's go), and rotate the Supabase secret key.
 
 **Update (2026-12-15):** the two Dev tester accounts were deleted from the live database (verified: 0 test users left, 5 real accounts, member count 4). The 2 leftover test gyms were deleted too. Open: rotate the Supabase secret key; backups; real email sender; CAPTCHA; Vercel plan.
+
+**Update (2026-12-15):** Supabase secret key rotated (old `default` deleted, new `local_tools` in `.env.local`, tests pass). Open before a public launch: backups, real email sender, CAPTCHA, Vercel plan. Ready for friend testing.

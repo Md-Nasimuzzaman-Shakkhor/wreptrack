@@ -6,12 +6,12 @@
 | 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review                                                    |
 | 2     | Authentication & onboarding                 | 🟢 Done (email sign-in since 2026-12-14); real email-code sign-up to be verified by the owner |
 | 3     | Gym & workout management                    | 🟢 Done 2026-12-14 — awaiting owner review                                                    |
-| 4     | Exercise library (72 illustrated exercises) | 🟢 Done 2026-12-14                                                                                            |
-| 5     | Workout logging                             | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
-| 6     | Exercise progression                        | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
-| 7     | Home & member counter                       | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
-| 8     | Progress reports                            | 🟢 Done 2026-12-15 — awaiting owner review                  |
-| 9     | Friends & social                            | ⏳                                                                                            |
+| 4     | Exercise library (72 illustrated exercises) | 🟢 Done 2026-12-14                                                                            |
+| 5     | Workout logging                             | 🟢 Done 2026-12-14 — awaiting owner review                                                    |
+| 6     | Exercise progression                        | 🟢 Done 2026-12-14 — awaiting owner review                                                    |
+| 7     | Home & member counter                       | 🟢 Done 2026-12-14 — awaiting owner review                                                    |
+| 8     | Progress reports                            | 🟢 Done 2026-12-15 — awaiting owner review                                                    |
+| 9     | Friends & social                            | 🟢 Done 2026-12-15 — awaiting owner review                                                    |
 | 10    | Mobile & PWA                                | ⏳                                                                                            |
 | 11    | Security & testing audit                    | ⏳                                                                                            |
 | 12    | Deployment                                  | ⏳                                                                                            |
@@ -112,6 +112,7 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 ## Phase 7 — Home dashboard and the real member counter (2026-12-14)
 
 **Built:**
+
 - **Member counter (shared header, real data):** `verified_member_count()` (migration 14) feeds the badge in the ONE shared header, so it shows identically on Home, Workout, Progress, Friends, Profile and exercise detail. The server fetches it with a cookie-less client at most once per 5 minutes for everyone. While loading, a skeleton; if the call fails, the badge is hidden (never a made-up number or a fake 0).
 - **Home:** profile card (avatar, name, @username, gym), one big "Start today's workout" / "Resume workout" button, This week (completed / weekly target + consistency %), This month (completed workouts), a navigable month calendar (12 months back; tap a day to see its workouts and open them), recent workouts, latest progression (last workout compared with the one before) and recent personal records (last 30 days). On wide screens the calendar sits left and the lists right.
 - `recent_progress(days)` (migration 14): the signed-in user's own recent records with the previous weight and the best weight before each.
@@ -123,6 +124,7 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 ## Phase 8 — Progress reports (2026-12-15)
 
 **Built (the Progress page, `/progress`):** a monthly report you can step through month by month (`?month=YYYY-MM`; invalid, future or pre-2020 values fall back to the current month).
+
 - **Summary cards:** completed workouts (with "▲ 2 more than November" style comparison), training days, consistency (average of the FINISHED weeks only) and the workout done most often.
 - **Week by week:** Monday–Sunday weeks against your weekly target, with a bar and a ✓ when the target was met. The week in progress is shown but never averaged.
 - **Exercise progress:** for each exercise done this month, its last weight against its last weight BEFORE the month, labelled Improved / Unchanged / Reduced / First time with ▲ ▼ = symbols, plus totals. Assisted exercises are inverted (less assistance = improved). Lower weights are never hidden.
@@ -133,3 +135,19 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 **Checks:** 167 unit/interface tests (20 new for report logic: month parameter, weeks, averages, most-frequent, exercise status incl. assisted and kg/lb, comparison). 18 live-database checks with two throwaway users (all deleted): previous/best-before values, assisted = lowest, drafts/cancelled/other users never appear, range edge cases, logged-out refused. Layout: 4 URLs × 6 widths in a real browser (Edge): no sideways scroll, no console errors, every control ≥ 44px. Two layout bugs found and fixed (a long workout name and the consistency note were cut off; the desktop sidebar logo link was 34px tall). Independent read-only security review: nothing exploitable; both low suggestions applied.
 
 **Known limits:** the week/month boundaries use the server's UTC date, so around midnight the "current" week or month can differ from the phone's date for a few hours (Bangladesh is UTC+6). The old months cannot be tested live with real history because the database only accepts workouts dated within a day of today, so older-month behaviour is covered by tests with fixed dates. No "rest day" concept (spec forbids a fixed schedule). There is no chart of the monthly totals over many months (per-exercise graphs live on each exercise page). Playwright e2e suite and Lighthouse still not run.
+
+## Phase 9 — Friends and social (2026-12-15)
+
+**Built (all privacy rules enforced in the database, not in the screens):**
+
+- **Friends page (`/friends`):** find people by the start of a username (3+ letters) or an exact WRepCheck ID; send, accept, decline, cancel and remove; incoming and outgoing requests; your friends; **this week's consistency** (workouts finished compared with each person's OWN weekly goal, max 100 %, never ranked by weight); **friends' activity** ("NAME — WORKOUT — completed today", no weights); and "people at your gym" (only members who opted in).
+- **Friend profile (`/friends/[id]`):** name, WRepCheck ID, your connection, and ONLY what that person allows: gym / weekly goal / join date, 30-day workout count and last workout, and whether lifts can be compared.
+- **Compare lifts (`/friends/[id]/compare`):** pick an exercise you BOTH have logged; best, latest and number of workouts for each of you, who is ahead (▲ ▼ = with words; assisted exercises count LESS assistance as ahead), and, if they share charts, a two-line chart (you solid, them dashed). Custom exercises are never shared.
+- **Privacy & sharing (`/profile/privacy`):** the five settings promised at onboarding (profile details, that I trained, weights, charts: Only me / My friends / Everyone; and gym discoverability). Changes apply immediately.
+- **Database (migration 16):** `friendships` table nobody can write directly; 12 definer functions (3 for changing friendships, 9 for reading) and 3 internal helpers that the app cannot call. `workout_sessions` and `exercise_records` stay owner-only: friends see summaries only through the functions.
+
+**Checks:** 186 unit/interface tests (19 new: ranking and ties, consistency cap, feed day wording, assisted/lb comparison, chart data merge, search sanitising, safe redirects, privacy schema). **74 live-database checks** with up to 40 throwaway users (all deleted afterwards): search rules and wildcard text, every request path incl. auto-accept, limits (30 waiting, 200 friends), wrong person answering, direct table writes refused, stranger/friend/self views under every visibility level, feed and leaderboard exclusions (drafts, cancelled, private activity), compare/history gating, custom exercises never shared, privacy changes applying at once, logged-out refusal of all 12 functions, helpers not callable, no email anywhere, account deletion removing friendships. **51 real-browser checks** (Edge, two test users, whole flow through the screens + 6 pages × 6 widths): no sideways scroll, no console errors, every control ≥ 44 px, header counter clear of the logo. Test data removed afterwards.
+
+**Independent security review:** nothing exploitable found; it did find a real bug (search missed capital letters in usernames) and smaller gaps (friend cap counted one person only, an "ask back" race, a pending gym's name visible, discovery open to unfinished or suspended callers). All fixed in migration 17 and re-tested live (20 more checks incl. mixed-case names); the rest is listed as accepted in `docs/SECURITY_NOTES.md`.
+
+**Known limits:** there are no notifications yet (the header bell is not wired; requests appear on the Friends page); no "block" or "report" feature; the week, "today" and "yesterday" use the server's date (can differ from the phone's for a few hours around midnight); search lets any signed-in member look up usernames (3+ letters), which is the accepted trade-off for a friend finder (see DECISIONS). Playwright e2e suite and Lighthouse still not run.

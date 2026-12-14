@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { BadgeCheck, LogOut, MapPin } from "lucide-react";
+import { BadgeCheck, LogOut, MapPin, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { UserAvatar } from "@/components/app-shell/user-avatar";
 import { SignatureTechLockup } from "@/components/brand/signature-tech";
@@ -64,6 +64,12 @@ async function ProfileCard() {
         className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}
       >
         <MapPin aria-hidden /> {g ? "Gym details & change gym" : "Find your gym"}
+      </Link>
+      <Link
+        href="/profile/privacy"
+        className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}
+      >
+        <ShieldCheck aria-hidden /> Privacy &amp; sharing
       </Link>
       <form action={logout}>
         <Button type="submit" variant="outline" size="lg" className="w-full">

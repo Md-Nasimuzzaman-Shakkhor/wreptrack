@@ -38,8 +38,8 @@
 
 ## Rate limiting
 
-- Auth: Supabase built-ins. App actions (friend requests, gym requests, search) via `check_rate_limit()`
-  in Postgres, so limits hold regardless of which server instance handles the request.
+- Auth: Supabase built-ins.
+- App actions: **no per-user rate limiter exists yet** (an earlier version of this note promised a `check_rate_limit()` function; it was never built). What exists today are COUNT caps inside the database: 10 routines, 60 records per workout, 30 custom exercises, and for friends 30 unanswered outgoing requests and 200 friends. Search, profile lookups and re-sending a declined request are not rate-limited (see "Phase 9" below). Add a small per-user counter in Postgres in Phase 11 if abuse appears.
 
 ## Account lifecycle
 
@@ -86,13 +86,33 @@ No cross-user read or write path found. Fixed: object-prototype keys (`construct
 - **`recent_progress(days)` is SECURITY INVOKER and signed-in only.** RLS applies and the function also filters on `auth.uid()`, completed workouts only, last 1–366 days, at most 200 rows. Checked live: another user gets nothing, a logged-out caller is refused, drafts never appear.
 - **The shared 5-minute cache holds only the integer** (no arguments, no cookies, no per-user data), and a failure is thrown so it is never cached.
 - **Independent read-only review: no exploitable issue.** Accepted low-severity items:
-  - *L1 cost:* anyone with the public key can call the count function directly (bypassing our cache); each call joins profiles and auth.users. Fine at MVP size. Before the user base is large: rate-limit at the edge, or have the function read a one-row total refreshed on a schedule.
-  - *L2:* `profiles_countable_idx` cannot cover the `auth.users` conditions. Fine at MVP size.
-  - *L3:* if an admin deactivates a shared exercise, the user's records for it drop out of Home's progress and records (the join respects exercise visibility). Same family as the Phase 5 "inactive shared exercises" item. Deactivation is rare and admin-only; revisit when there is an admin screen.
-  - *L4:* window ties on `(session_date, started_at)` are practically impossible (one draft per user, `started_at = now()`); add `s.id` as a final tiebreaker in a future migration.
+  - _L1 cost:_ anyone with the public key can call the count function directly (bypassing our cache); each call joins profiles and auth.users. Fine at MVP size. Before the user base is large: rate-limit at the edge, or have the function read a one-row total refreshed on a schedule.
+  - _L2:_ `profiles_countable_idx` cannot cover the `auth.users` conditions. Fine at MVP size.
+  - _L3:_ if an admin deactivates a shared exercise, the user's records for it drop out of Home's progress and records (the join respects exercise visibility). Same family as the Phase 5 "inactive shared exercises" item. Deactivation is rare and admin-only; revisit when there is an admin screen.
+  - _L4:_ window ties on `(session_date, started_at)` are practically impossible (one draft per user, `started_at = now()`); add `s.id` as a final tiebreaker in a future migration.
 
 ## Phase 8 — progress reports (2026-12-15)
 
 - **`records_between(from, to)` is SECURITY INVOKER, signed-in only** (`revoke … from public, anon; grant … to authenticated`), `search_path = ''`, schema-qualified. RLS applies and the function also filters on `auth.uid()` and `status = 'completed'` BEFORE the window functions, so a draft or cancelled workout can never become a "previous" or "best before" value. It touches no email or profile column. Caps: range clamped to 400 days, 1000 rows; null/reversed/infinite dates return nothing. Checked live with two users (other users' rows never returned, logged-out refused).
 - **`?month=` is validated** (anchored `YYYY-MM` pattern, 2020 ≤ month ≤ current) before it reaches any query; a failed query shows an explicit error instead of a report built from nothing.
 - **Independent read-only review: nothing exploitable.** Applied: report queries now also filter on the caller's own user id (so a future friends/feed policy cannot leak other people's workouts into my report); the shared row mapper is typed from both functions so the compiler flags any divergence. Accepted: the window scans the caller's whole completed history on each call (cost bounded by their own rows and the 20 sessions/day, 60 records/session limits; precompute at save time if it ever gets slow); a `p_from` within 400 days of the maximum date raises "date out of range", which the page shows as a load error.
+
+## Phase 9 — friends and social (2026-12-15)
+
+**Design:** nobody writes `friendships` directly; every cross-user read goes through a definer function that checks the OWNER's privacy setting; `workout_sessions` and `exercise_records` stay owner-only; the three helpers (`are_friends`, `can_view`, `relation_to`) cannot be called from the app; all 12 callable functions refuse logged-out visitors. Verified with 74 live checks using throwaway users and a read-only review of the SQL and the server actions. **Result of the review: no way found to read another person's weights, emails or private fields.**
+
+**Found and fixed (migration 17):**
+
+- **Search missed capital letters** (real bug): usernames keep the capitals typed, but the search compared lower-case text with the stored case, so "joh" never found "JohnDoe". Fixed; my earlier tests used only lower-case usernames.
+- **Friend cap** only counted the person pressing the button, so a 199-friend person could be pushed over 200 by others accepting. Now both people are checked, with locks taken in sorted order.
+- **"Ask back" race:** if the other person declined at the same instant, the screen could say "You're now friends". Now it checks the row was really updated.
+- **Gym name and city** of a still-pending (unverified) gym could appear on a friend profile; now only verified gyms are shown.
+- **Discovery functions** (`search_members`, `gym_mates`, `member_profile`) now also refuse a caller who has not finished onboarding or is suspended (before, only the writing functions checked).
+
+**Accepted for now (stated openly):**
+
+1. **Directory scraping:** any signed-in member can search 3-letter username starts (10 results each) and read WRepCheck IDs, so the WRepCheck ID is a convenience, NOT a secret. Accounts require a confirmed email. Add a rate limit if abuse appears.
+2. **Re-sending a declined request** is possible without delay (a decline deletes the row; only 30 unanswered requests are allowed at a time). There is no block or report feature yet. A decline cooldown or block list is the natural next step.
+3. **Sharing weights AND charts reveals training dates** for that exercise even when "who sees that I trained" is Only me (a chart needs dates). The privacy screen says so.
+4. **The weekly goal number appears on the weekly ranking** for friends who share their activity, even if their profile details are private (it is what makes the percentage understandable). The privacy screen says so.
+5. **`public` means every signed-in member**, including not-yet-onboarded accounts that can call the compare functions with a user id; nothing beyond the owner's stated setting is exposed.

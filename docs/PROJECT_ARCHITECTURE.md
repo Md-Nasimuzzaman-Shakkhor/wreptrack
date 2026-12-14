@@ -43,8 +43,10 @@ src/
     (app)/exercises/new                  create a private custom exercise [Phase 4]
     (app)/progress                       monthly report, month chosen with ?month=YYYY-MM [Phase 8]
     (a finished workout opens at (app)/workout/session/[id]; each exercise links to its chart at (app)/exercises/[slug])
-    (app)/friends, friends/requests, friends/leaderboard, friends/[username], friends/compare
-    (app)/profile, profile/settings/*
+    (app)/friends                        search, requests, friends, weekly consistency, activity feed, gym mates [Phase 9]
+    (app)/friends/[id]                   a friend's profile (id = user id), only what their privacy allows [Phase 9]
+    (app)/friends/[id]/compare           your lifts against a friend's, ?exercise=slug [Phase 9]
+    (app)/profile, profile/privacy       who sees what (5 settings) [Phase 9]
     (app)/gyms, gyms/[gymId]             gym directory: search, details, member count, switch gym [Phase 3]
     api/export/route.ts                  personal data export (JSON)
     manifest.ts, icon.tsx, apple-icon.tsx

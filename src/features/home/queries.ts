@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { addMonths, monthKey, utcIsoDate } from "./dates";
 import type { RecentRow } from "./progress";
-import type { Convention, Unit } from "@/features/sessions/weight";
+import { toRecentRow } from "./rows";
 
 export type HomeSession = { id: string; date: string; title: string; exercises: number };
 export type HomeGym = { name: string; city: string } | null;
@@ -37,21 +37,7 @@ export async function getRecentProgress(): Promise<RecentRow[] | null> {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("recent_progress", { p_days: 30 });
   if (error || !data) return null;
-  return data.map((r) => ({
-    sessionId: r.out_session_id,
-    sessionDate: r.out_session_date,
-    exerciseId: r.out_exercise_id,
-    slug: r.out_slug,
-    name: r.out_name,
-    muscle: r.out_muscle,
-    art: r.out_art,
-    convention: r.out_convention as Convention,
-    weight: Number(r.out_weight),
-    unit: r.out_unit as Unit,
-    weightKg: Number(r.out_weight_kg),
-    previousKg: r.out_previous_kg === null ? null : Number(r.out_previous_kg),
-    priorBestKg: r.out_prior_best_kg === null ? null : Number(r.out_prior_best_kg),
-  }));
+  return data.map(toRecentRow);
 }
 
 export async function getMyGym(userId: string): Promise<HomeGym> {

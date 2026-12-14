@@ -41,7 +41,8 @@ src/
     (app)/exercises                      illustrated library: search, muscle + equipment filters [Phase 4]
     (app)/exercises/[slug]               detail: art, description, weight rule, progress chart + history [Phase 4 + 6]
     (app)/exercises/new                  create a private custom exercise [Phase 4]
-    (app)/progress, progress/sessions/[id], progress/reports/[month]
+    (app)/progress                       monthly report, month chosen with ?month=YYYY-MM [Phase 8]
+    (a finished workout opens at (app)/workout/session/[id]; each exercise links to its chart at (app)/exercises/[slug])
     (app)/friends, friends/requests, friends/leaderboard, friends/[username], friends/compare
     (app)/profile, profile/settings/*
     (app)/gyms, gyms/[gymId]             gym directory: search, details, member count, switch gym [Phase 3]
@@ -51,7 +52,7 @@ src/
     ui/          shadcn primitives (restyled to the design system)
     brand/       Wordmark, Monogram, SignatureTechLockup, MotivationLine
     app-shell/   AppHeader, CommunityCountBadge, Sidebar, BottomNav
-  features/      auth, onboarding, gyms, splits, exercises, sessions, progress, friends, profile
+  features/      auth, onboarding, gyms, splits, exercises, sessions, progress, reports, home, community, friends, profile
                  each: actions.ts (server actions), queries.ts (server reads), schemas.ts (zod), components/
   lib/
     supabase/    server.ts, client.ts, middleware (proxy) helpers, database.types.ts (generated)

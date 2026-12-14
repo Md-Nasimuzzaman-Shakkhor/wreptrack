@@ -10,7 +10,7 @@
 | 5     | Workout logging                             | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
 | 6     | Exercise progression                        | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
 | 7     | Home & member counter                       | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
-| 8     | Progress reports                            | ⏳                                                                                            |
+| 8     | Progress reports                            | 🟢 Done 2026-12-15 — awaiting owner review                  |
 | 9     | Friends & social                            | ⏳                                                                                            |
 | 10    | Mobile & PWA                                | ⏳                                                                                            |
 | 11    | Security & testing audit                    | ⏳                                                                                            |
@@ -119,3 +119,17 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 **Checks:** 147 unit/interface tests (29 new: dates, weeks, months, consistency, progress/records, calendar behaviour, count parsing). 24 live-database checks of the counting rules with throwaway accounts (all removed). Production-mode check: 10 page loads made 1 database query. 36-check layout test (6 pages × 6 widths): no overflow, badge present and clear of the logo on every page, every control ≥ 44px. Build, lint, type-check, audit (0 vulnerabilities) clean.
 
 **Known limits:** there is no "rest day" concept (the spec forbids a fixed weekly schedule), so a day is either "workout completed" or blank. The calendar reaches 12 months back; older history arrives with the Phase 8 reports. "Today" and the week boundary come from the phone's date (the server's UTC date is used only for the first paint). Weeks run Monday to Sunday. Playwright e2e suite and Lighthouse still not run.
+
+## Phase 8 — Progress reports (2026-12-15)
+
+**Built (the Progress page, `/progress`):** a monthly report you can step through month by month (`?month=YYYY-MM`; invalid, future or pre-2020 values fall back to the current month).
+- **Summary cards:** completed workouts (with "▲ 2 more than November" style comparison), training days, consistency (average of the FINISHED weeks only) and the workout done most often.
+- **Week by week:** Monday–Sunday weeks against your weekly target, with a bar and a ✓ when the target was met. The week in progress is shown but never averaged.
+- **Exercise progress:** for each exercise done this month, its last weight against its last weight BEFORE the month, labelled Improved / Unchanged / Reduced / First time with ▲ ▼ = symbols, plus totals. Assisted exercises are inverted (less assistance = improved). Lower weights are never hidden.
+- **Personal records:** every new best of the month (strictly beats all earlier workouts; first time is a baseline, not a record).
+- **Session history:** that month's completed workouts, each opening its workout. Every exercise links to its Phase 6 chart.
+- Migration 15 adds `records_between(from, to)`, a read-only invoker function (same shape as `recent_progress`) so a report needs one small query, not the whole history.
+
+**Checks:** 167 unit/interface tests (20 new for report logic: month parameter, weeks, averages, most-frequent, exercise status incl. assisted and kg/lb, comparison). 18 live-database checks with two throwaway users (all deleted): previous/best-before values, assisted = lowest, drafts/cancelled/other users never appear, range edge cases, logged-out refused. Layout: 4 URLs × 6 widths in a real browser (Edge): no sideways scroll, no console errors, every control ≥ 44px. Two layout bugs found and fixed (a long workout name and the consistency note were cut off; the desktop sidebar logo link was 34px tall). Independent read-only security review: nothing exploitable; both low suggestions applied.
+
+**Known limits:** the week/month boundaries use the server's UTC date, so around midnight the "current" week or month can differ from the phone's date for a few hours (Bangladesh is UTC+6). The old months cannot be tested live with real history because the database only accepts workouts dated within a day of today, so older-month behaviour is covered by tests with fixed dates. No "rest day" concept (spec forbids a fixed schedule). There is no chart of the monthly totals over many months (per-exercise graphs live on each exercise page). Playwright e2e suite and Lighthouse still not run.

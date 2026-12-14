@@ -82,3 +82,13 @@ Live database (24 checks, throwaway accounts, all deleted): the count returns on
 Production mode: 10 page loads in a row made exactly 1 database query for the count. Layout: Home, Workout, Progress, Friends, Profile and exercise detail at 360/375/390/430/768/1440px: badge visible and clear of the logo, no sideways scroll, no console errors, every control ≥ 44px.
 
 Not yet automated: the 5-minute refresh itself (relies on Next.js `revalidate`), and the Playwright suite.
+
+## Progress reports (Phase 8)
+
+Automated: `src/features/reports/logic.test.ts` (month parameter: valid, future, before 2020, malformed and hostile strings; last day of month incl. leap years; whole-week fetch range; weeks counted Monday–Sunday across month edges; future weeks left out; the running week never averaged; no average (not a fake 0) before the first full week; a finished empty week is a real 0%; zero target never divides; most-frequent workout with case/space/tie rules; exercise summaries: improved, reduced with exact difference and best kept, unchanged, first time, assisted inverted and lowest = best, kg/lb compared in kg, different exercises kept apart; month report assembly; empty month; month-to-month comparison incl. unknown previous month).
+
+Live database (18 checks, two throwaway users, all deleted): `records_between` returns exactly the caller's completed records, newest first; previous and best-before values look back across the whole history even for a one-day range; assisted exercises use the LOWEST earlier weight; draft, cancelled and other users' workouts never appear (nor affect previous/best); reversed, null and huge ranges are safe; an empty month returns nothing; logged-out callers are refused; the other user cannot read the first user's workouts.
+
+Browser (real Edge, Dev tester 2, 4 URLs × 6 widths incl. an invalid month, a future month and an empty month): no sideways scroll, no broken images, no "NaN/undefined" text, no console errors, every control ≥ 44px, header counter present and clear of the logo.
+
+Not testable live: old-month behaviour with real history (the database only accepts workouts dated within one day of today). Not yet automated: Playwright e2e suite.

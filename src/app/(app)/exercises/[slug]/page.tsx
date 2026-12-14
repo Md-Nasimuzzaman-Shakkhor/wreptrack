@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { LineChart, Scale } from "lucide-react";
+import Link from "next/link";
+import { getLastCompletedRecord, getOpenDraft } from "@/features/sessions/queries";
+import { formatDay, formatWeight } from "@/features/sessions/weight";
+import { buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/app-shell/page-header";
 import { CONVENTION_HELP, CONVENTION_LABEL, EQUIPMENT_LABEL, MUSCLE_LABEL } from "@/content/exercise-catalog";
 import { deleteCustomExercise, updateCustomExercise } from "@/features/exercises/actions";
@@ -24,6 +28,7 @@ async function Detail({
   if (!exerciseSlugSchema.safeParse(slug).success) notFound();
   const ex = await getExerciseBySlug(slug);
   if (!ex) notFound();
+  const [draft, last] = await Promise.all([getOpenDraft(), getLastCompletedRecord(ex.id)]);
   const mine = ex.owner_id !== null;
   const assisted = ex.tracking_convention === "assistance";
 
@@ -80,14 +85,32 @@ async function Detail({
         )}
       </section>
 
+      {draft && (
+        <Link
+          href={`/workout/session/${draft.id}/${ex.slug}`}
+          className={buttonVariants({ size: "lg", className: "w-full" })}
+        >
+          Log in this workout
+        </Link>
+      )}
+
       <section className="space-y-2 steel-panel p-4" aria-labelledby="history">
         <h3 id="history" className="flex items-center gap-2 label-caps">
           <LineChart className="size-4" aria-hidden /> Your history
         </h3>
-        <p className="text-sm text-steel">
-          Nothing saved yet. Once you log a weight for this exercise, your previous best and your progress
-          chart appear here.
-        </p>
+        {last ? (
+          <p>
+            <span className="font-numeric text-4xl leading-none text-platinum">
+              {formatWeight(last.weight, last.unit)}
+            </span>
+            <span className="ml-3 text-sm text-steel">last saved on {formatDay(last.sessionDate)}</span>
+          </p>
+        ) : (
+          <p className="text-sm text-steel">
+            Nothing saved yet. Once you finish a workout with this exercise, your last weight appears here.
+          </p>
+        )}
+        {last && <p className="text-sm text-steel">The progress chart comes in a later update.</p>}
       </section>
 
       {mine && (

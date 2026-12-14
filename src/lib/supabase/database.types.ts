@@ -8,6 +8,58 @@ export type Database = {
   };
   public: {
     Tables: {
+      exercise_records: {
+        Row: {
+          created_at: string;
+          exercise_id: string;
+          id: string;
+          session_id: string;
+          unit: Database["public"]["Enums"]["weight_unit"];
+          updated_at: string;
+          user_id: string;
+          weight: number;
+          weight_kg: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          exercise_id: string;
+          id?: string;
+          session_id: string;
+          unit: Database["public"]["Enums"]["weight_unit"];
+          updated_at?: string;
+          user_id: string;
+          weight: number;
+          weight_kg?: never;
+        };
+        Update: {
+          created_at?: string;
+          exercise_id?: string;
+          id?: string;
+          session_id?: string;
+          unit?: Database["public"]["Enums"]["weight_unit"];
+          updated_at?: string;
+          user_id?: string;
+          weight?: number;
+          weight_kg?: never;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exercise_records_exercise_id_fkey";
+            columns: ["exercise_id"];
+            isOneToOne: false;
+            referencedRelation: "exercises";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exercise_records_session_id_user_id_fkey";
+            columns: ["session_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "workout_sessions";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
       exercises: {
         Row: {
           aliases: string[];
@@ -284,6 +336,58 @@ export type Database = {
           },
         ];
       };
+      workout_sessions: {
+        Row: {
+          completed_at: string | null;
+          created_at: string;
+          id: string;
+          session_date: string;
+          started_at: string;
+          status: Database["public"]["Enums"]["session_status"];
+          title: string;
+          user_id: string;
+          workout_day_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          session_date: string;
+          started_at?: string;
+          status?: Database["public"]["Enums"]["session_status"];
+          title: string;
+          user_id: string;
+          workout_day_id?: string | null;
+        };
+        Update: {
+          completed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          session_date?: string;
+          started_at?: string;
+          status?: Database["public"]["Enums"]["session_status"];
+          title?: string;
+          user_id?: string;
+          workout_day_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "workout_sessions_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "workout_sessions_workout_day_id_user_id_fkey";
+            columns: ["workout_day_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "workout_days";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
       workout_splits: {
         Row: {
           created_at: string;
@@ -345,6 +449,30 @@ export type Database = {
         Args: { p_day: string; p_dir: number };
         Returns: undefined;
       };
+      previous_record: {
+        Args: { p_exercise: string; p_session: string };
+        Returns: {
+          out_session_date: string;
+          out_session_id: string;
+          out_unit: Database["public"]["Enums"]["weight_unit"];
+          out_weight: number;
+          out_weight_kg: number;
+        }[];
+      };
+      save_exercise_record: {
+        Args: {
+          p_exercise: string;
+          p_session: string;
+          p_unit: Database["public"]["Enums"]["weight_unit"];
+          p_weight: number;
+        };
+        Returns: {
+          out_result: string;
+          out_unit: Database["public"]["Enums"]["weight_unit"];
+          out_weight: number;
+          out_weight_kg: number;
+        }[];
+      };
       set_active_split: { Args: { p_split: string }; Returns: undefined };
     };
     Enums: {
@@ -352,6 +480,7 @@ export type Database = {
       equipment_type: "barbell" | "dumbbell" | "cable" | "machine" | "bodyweight" | "smith" | "ez_bar";
       gym_status: "pending" | "verified" | "rejected";
       muscle_group: "back" | "chest" | "shoulders" | "biceps" | "triceps" | "legs";
+      session_status: "draft" | "completed" | "cancelled";
       tracking_convention: "total_with_bar" | "per_dumbbell" | "machine_stack" | "added_load" | "assistance";
       visibility_level: "private" | "friends" | "public";
       weight_unit: "kg" | "lb";
@@ -479,6 +608,7 @@ export const Constants = {
       equipment_type: ["barbell", "dumbbell", "cable", "machine", "bodyweight", "smith", "ez_bar"],
       gym_status: ["pending", "verified", "rejected"],
       muscle_group: ["back", "chest", "shoulders", "biceps", "triceps", "legs"],
+      session_status: ["draft", "completed", "cancelled"],
       tracking_convention: ["total_with_bar", "per_dumbbell", "machine_stack", "added_load", "assistance"],
       visibility_level: ["private", "friends", "public"],
       weight_unit: ["kg", "lb"],

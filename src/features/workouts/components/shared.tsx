@@ -17,6 +17,13 @@ const MESSAGES: Record<string, string> = {
   limit:
     "You've reached the limit here (10 routines, 14 days per routine, 30 exercises per day). Remove one first.",
   failed: "Something went wrong and nothing was changed. Please try again.",
+  draft: "You already have an unfinished workout. Finish or discard it first, then start this one.",
+  sessionlimit: "You've started the maximum number of workouts for one day.",
+  empty: "Log at least one exercise before you complete the workout.",
+  finished: "This workout is already finished.",
+  hasrecords:
+    "This exercise has saved weights, so it can't be deleted. Your history is never removed automatically.",
+  lastrecord: "A finished workout needs at least one exercise, so the last one can't be removed.",
 };
 
 /** Shows the result of a failed button action (the actions redirect back with ?error=…). */

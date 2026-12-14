@@ -1,13 +1,32 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { ChevronRight, Dumbbell, Settings2, BookOpen } from "lucide-react";
+import { ChevronRight, Dumbbell, Settings2, BookOpen, Play } from "lucide-react";
 import { EmptyState, PageHeader } from "@/components/app-shell/page-header";
 import { SignatureTechLockup } from "@/components/brand/signature-tech";
 import { buttonVariants } from "@/components/ui/button";
 import { ErrorBanner, MuscleChips, Skeleton } from "@/features/workouts/components/shared";
+import { getOpenDraft } from "@/features/sessions/queries";
 import { getActiveRoutine } from "@/features/workouts/queries";
 
 export const metadata = { title: "Workout" };
+
+async function ResumeCard() {
+  const draft = await getOpenDraft();
+  if (!draft) return null;
+  return (
+    <Link
+      href={`/workout/session/${draft.id}`}
+      className="mb-6 flex min-h-20 items-center gap-3 rounded-sm border border-titanium bg-carbon-raised p-4 transition-colors hover:bg-carbon focus-visible:outline-none"
+    >
+      <Play className="size-6 shrink-0 text-platinum" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block label-caps">Unfinished workout</span>
+        <span className="block truncate font-heading text-2xl text-platinum">Resume {draft.title}</span>
+      </span>
+      <ChevronRight className="size-6 shrink-0 text-steel" aria-hidden />
+    </Link>
+  );
+}
 
 async function TodaysWorkout() {
   const routine = await getActiveRoutine();
@@ -75,9 +94,21 @@ async function TodaysWorkout() {
   );
 }
 
-async function Banner({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
-  return <ErrorBanner code={error} />;
+async function Banner({ searchParams }: { searchParams: Promise<{ error?: string; discarded?: string }> }) {
+  const { error, discarded } = await searchParams;
+  return (
+    <>
+      {discarded ? (
+        <p
+          role="status"
+          className="mb-4 rounded-sm border border-gunmetal bg-carbon px-3 py-2.5 text-sm text-platinum"
+        >
+          ✓ Workout discarded. Nothing was counted.
+        </p>
+      ) : null}
+      <ErrorBanner code={error} />
+    </>
+  );
 }
 
 export default function Page({ searchParams }: PageProps<"/workout">) {
@@ -85,7 +116,10 @@ export default function Page({ searchParams }: PageProps<"/workout">) {
     <>
       <PageHeader title="Workout" eyebrow="Today's session" page="workout" />
       <Suspense fallback={null}>
-        <Banner searchParams={searchParams as Promise<{ error?: string }>} />
+        <Banner searchParams={searchParams as Promise<{ error?: string; discarded?: string }>} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <ResumeCard />
       </Suspense>
       <Suspense fallback={<Skeleton />}>
         <TodaysWorkout />

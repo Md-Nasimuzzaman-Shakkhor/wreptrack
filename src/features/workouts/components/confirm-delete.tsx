@@ -11,12 +11,16 @@ export function ConfirmDelete({
   label,
   warning,
   compact = false,
+  confirmLabel = "Yes, delete",
+  keepLabel = "Keep it",
 }: {
   action: (fd: FormData) => Promise<void>;
   hidden: Record<string, string>;
   label: string;
   warning: string;
   compact?: boolean;
+  confirmLabel?: string;
+  keepLabel?: string;
 }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
@@ -46,9 +50,9 @@ export function ConfirmDelete({
       <p className="text-sm text-platinum">{warning}</p>
       <div className="grid grid-cols-2 gap-2">
         <Button type="button" variant="outline" onClick={() => setAsking(false)}>
-          Keep it
+          {keepLabel}
         </Button>
-        <Button type="submit">Yes, delete</Button>
+        <Button type="submit">{confirmLabel}</Button>
       </div>
     </form>
   );

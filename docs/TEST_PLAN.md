@@ -55,3 +55,14 @@ Real-browser layout check (Playwright driving the Edge already on the machine, n
 
 Types + lint clean · tests for its logic · screenshots at all 6 widths reviewed · empty/loading/error states present ·
 keyboard + screen-reader labels checked · docs updated.
+
+## Workout logging (Phase 5)
+
+Automated (Vitest, `src/features/sessions/weight.test.ts`): weight parsing (comma decimals, range, 2 decimals), kg/lb conversion, change wording (▲ ▼ =, assisted inverted), date formatting.
+
+Two-user test against the live database (59 + 9 checks, scripts deleted after use, test passwords rotated): ownership of sessions and records (read, insert, update, delete, hand-over), one draft per user, date window, title snapshot, one record per exercise, keep-best rules (higher, assisted lower, equal), lb/kg comparison, zero and range rules, completed/cancelled immutability, no new exercises in a finished workout, corrections allowed, last-record guard, `previous_record` semantics (completed only, earlier only, newest wins, drafts ignored, other users' history invisible), custom-exercise and day-deletion behaviour, logged-out access.
+
+Real-browser flow (Dev tester 2): start workout, save 55, lower value kept out, correct (comma decimal), lb then kg, previous + ▲ +5 kg on the next workout, remove (two-step), complete, empty-complete warning, discard (two-step), resume card, other-day notice, library "Log in this workout", exercise history panel.
+Race and lifecycle tests (migration 13, live database): 12 parallel rounds of "complete" against "remove the last record" never produced an empty completed workout; three parallel first saves gave no error and exactly one record; 42.504 rounds to 42.50 (kept, not raised); account deletion with a logged custom exercise and with completed workouts leaves nothing behind; deleting a custom exercise with weights is still refused.
+
+Layout (Edge via Playwright, 7 workout pages × 6 widths = 42 checks): no horizontal overflow, no broken images, no console errors, no skeleton left in the page, every control at least 44px (the header logo link was 29px tall and was fixed), header gap at least 14px at 360px.

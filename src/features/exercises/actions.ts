@@ -109,7 +109,8 @@ export async function deleteCustomExercise(formData: FormData) {
   const { error } = await supabase.from("exercises").delete().eq("id", id.data).eq("owner_id", uid);
   if (error) {
     console.error("[exercises] delete failed:", { code: error.code });
-    redirect("/exercises?error=failed");
+    // 23503: weights are saved for it. History is never deleted silently, so the exercise stays.
+    redirect(`/exercises?error=${error.code === "23503" ? "hasrecords" : "failed"}`);
   }
   refresh();
   redirect("/exercises?deleted=1");

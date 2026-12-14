@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/app-shell/page-header";
 import { buttonVariants } from "@/components/ui/button";
 import { EQUIPMENT_LABEL, MUSCLE_LABEL } from "@/content/exercise-catalog";
 import { deleteDay, moveExercise, removeExerciseFromDay, renameDay } from "@/features/workouts/actions";
+import { StartWorkoutForm } from "@/features/sessions/components/start-workout-form";
+import { getOpenDraft } from "@/features/sessions/queries";
 import { ConfirmDelete } from "@/features/workouts/components/confirm-delete";
 import { ExerciseThumb } from "@/features/workouts/components/exercise-thumb";
 import { MoveButtons } from "@/features/workouts/components/move-buttons";
@@ -25,8 +27,9 @@ async function DayView({
 }) {
   const [{ dayId }, { error }] = await Promise.all([params, searchParams]);
   if (!uuidSchema.safeParse(dayId).success) notFound();
-  const day = await getDay(dayId);
+  const [day, draft] = await Promise.all([getDay(dayId), getOpenDraft()]);
   if (!day) notFound();
+  const otherDraft = draft && draft.dayId !== day.id ? draft : null;
 
   return (
     <div className="space-y-8">
@@ -36,6 +39,19 @@ async function DayView({
         <h2 className="font-heading text-4xl text-platinum">{day.name}</h2>
         <MuscleChips muscles={day.muscles} />
       </div>
+
+      {day.exercises.length > 0 &&
+        (otherDraft ? (
+          <p className="steel-panel p-4 text-sm text-platinum">
+            You have an unfinished workout: <strong>{otherDraft.title}</strong>.{" "}
+            <Link href={`/workout/session/${otherDraft.id}`} className="underline underline-offset-4">
+              Resume or discard it
+            </Link>{" "}
+            before starting this one.
+          </p>
+        ) : (
+          <StartWorkoutForm dayId={day.id} resume={draft?.dayId === day.id} />
+        ))}
 
       <section aria-labelledby="exercises" className="space-y-3">
         <div className="flex items-center justify-between gap-3">

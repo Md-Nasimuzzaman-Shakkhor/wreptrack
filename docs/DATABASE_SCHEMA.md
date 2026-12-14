@@ -76,35 +76,40 @@ Global rows are seeded and read-only to users. Custom rows visible to owner only
 
 workout_day_id, exercise_id, position — PK (workout_day_id, exercise_id).
 
-### workout_sessions
+### workout_sessions (migration 11)
 
-| column                   | notes                                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------- |
-| id uuid PK               |                                                                                             |
-| user_id                  | → profiles                                                                                  |
-| workout_day_id           | null-able (ad-hoc session); `title` snapshot kept so renaming a day doesn't rewrite history |
-| status session_status    |                                                                                             |
-| session_date date        | local date of the workout                                                                   |
-| started_at, completed_at | completed_at required iff status = 'completed' (check constraint)                           |
+| column                   | notes                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| id uuid PK               | `unique (id, user_id)` so records can reference it with the owner                                                           |
+| user_id                  | → profiles on delete cascade                                                                                                |
+| workout_day_id           | composite FK `(workout_day_id, user_id)` → workout_days, `on delete set null (workout_day_id)`: deleting a day keeps history |
+| title text 1–40          | **snapshot of the day's name, set by the trigger** (cannot be spoofed; renaming a day never rewrites history)               |
+| status session_status    | `draft` → `completed` \| `cancelled` only. Users may update only this column                                               |
+| session_date date        | the phone's local date; the trigger accepts ±1 day of the server's UTC date (falls back to the server date)                 |
+| started_at, completed_at | `completed_at` is set by the trigger; check `(status = 'completed') = (completed_at is not null)`                           |
 
-`create unique index one_open_draft on workout_sessions(user_id) where status = 'draft';`
+- One open draft per user: partial unique index `workout_sessions_one_draft_idx (user_id) where status = 'draft'`.
+- Limits: 20 sessions per user per date (errcode 54000). Completing needs at least one record (23514). A finished session never changes (55000), except the day link being cleared when its day is deleted (migration 12).
+- **Cancelled = discarded draft.** Nothing counts. A cancelled session cannot be reopened.
 
-### exercise_records
+### exercise_records (migrations 11 + 12)
 
-| column                              | notes                                                                         |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| id uuid PK                          |                                                                               |
-| user_id                             | must equal session owner (trigger)                                            |
-| session_id                          | → workout_sessions on delete cascade                                          |
-| exercise_id                         | → exercises                                                                   |
-| weight numeric(6,2)                 | check `weight >= 0 and weight <= 2000`                                        |
-| unit weight_unit                    | as entered                                                                    |
-| weight_kg numeric(7,3)              | **generated**: `case unit when 'lb' then weight * 0.45359237 else weight end` |
-| client_mutation_id uuid unique null | idempotency for offline sync                                                  |
-| created_at / updated_at             |                                                                               |
+| column                      | notes                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------- |
+| id uuid PK                  |                                                                                                    |
+| user_id                     | composite FK `(session_id, user_id)` → workout_sessions (on delete cascade): always the owner      |
+| exercise_id                 | → exercises, **NO ACTION, deferred to commit** (a custom exercise with saved weights cannot be deleted; account deletion still cascades) |
+| weight numeric(6,2)         | check `0 <= weight <= 2000`; zero only for added-load and assisted exercises (guard + RPC)         |
+| unit weight_unit            | as entered                                                                                         |
+| weight_kg numeric(8,3)      | **generated**: `case when unit = 'lb' then round(weight * 0.45359237, 3) else weight end`          |
+| created_at / updated_at     | `updated_at` set by the trigger                                                                    |
 
-`unique (session_id, exercise_id)` — one highest record per exercise per session.
-Index `(user_id, exercise_id)` + join to completed sessions for progression.
+- `unique (session_id, exercise_id)`: one record per exercise per session. Index `(user_id, exercise_id)`.
+- New records only go into the owner's **open draft** (max 60 per session). Corrections and deletes are allowed on finished sessions (owner only), but the last record of a completed session cannot be removed (it would leave an empty completed workout).
+- `client_mutation_id` (offline sync idempotency) is **not** added yet; it arrives with Phase 10.
+
+**Functions (SECURITY INVOKER, `search_path = ''`, EXECUTE for `authenticated` only):**
+`save_exercise_record(p_session, p_exercise, p_weight, p_unit)` creates the record or keeps the BEST weight and returns `created` / `raised` / `kept` (higher is better; **lower** for assisted exercises; compared in kg). `previous_record(p_session, p_exercise)` returns the most recent **completed** record of the same exercise **before** this session (ordered by `(session_date, started_at)`), only for the caller.
 
 ### friendships
 
@@ -205,3 +210,7 @@ Images are resized to 512 px WebP in the browser before upload.
 | `..000007_workouts`                   | Enums `muscle_group`, `equipment_type`, `tracking_convention`. Tables `exercises` (72 shared rows seeded; custom exercises Phase 4), `workout_splits` (routines), `workout_days`, `workout_day_exercises`. Every row has `user_id`; composite FKs `(split_id,user_id)` / `(day_id,user_id)` make cross-user links impossible. RLS owner-only; `exercises` readable by signed-in users only, no writes yet. Limits (error 54000): 10 routines/user, 14 days/routine, 30 exercises/day. Partial unique index → one active routine per user. Functions (security **invoker**, `search_path=''`): `create_split` (atomic routine + days + exercises from JSON), `set_active_split`, `delete_split` (re-activates the newest remaining), `move_workout_day`, `move_day_exercise`. Function (security **definer**): `gym_member_count(gym)` → one integer, same eligibility as the community counter, only for gyms the caller may see. |
 | `..000008_workouts_hardening`         | `gym_member_count` answers only for gyms the caller may join (never rejected ones); the limit trigger takes a per-user advisory lock so parallel requests cannot overshoot 10/14/30.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `..000009_exercise_library`           | Descriptions + `illustration_path` for the 72 shared exercises. Custom exercises: users may insert (name, muscle, equipment, convention, description, owner) and update only `name` + `description` on their OWN rows; delete own rows. A BEFORE INSERT trigger generates the slug (`my-…`), forces `is_active = true` and `illustration_path = null`, and enforces 30 custom exercises per user (error 54000, per-user advisory lock). Names are unique per user ignoring case/spacing. `workout_day_exercises.exercise_id` is now `ON DELETE CASCADE` (a routine only references an exercise; saved weights will NOT cascade — Phase 5 records restrict).                                                                                                                                                                                                                                                                       |
+| `..000010_exercise_hardening`         | `illustration_path` must match `/exercises/<group>/<name>.svg`; the custom-exercise limit lock uses a 64-bit key. |
+| `..000011_workout_logging`            | Enum `session_status`; tables `workout_sessions` and `exercise_records` with RLS (owner only until Phase 9), guard triggers, limits, `save_exercise_record`, `previous_record`. |
+| `..000012_workout_logging_fixes`      | Deleting a workout day keeps its workouts (the session guard lets the link be cleared); `save_exercise_record` validates range and zero itself. |
+| `..000013_workout_logging_integrity`  | Account deletion works for users who logged a custom exercise (FK check deferred until after the cascades); session row locks in the record guard, last-record guard and `save_exercise_record` (no more complete-vs-remove races, no double-tap errors); weights rounded to 2 decimals before comparing. |

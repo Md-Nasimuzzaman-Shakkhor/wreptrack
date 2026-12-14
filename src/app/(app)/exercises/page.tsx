@@ -75,7 +75,7 @@ async function Library({ searchParams }: { searchParams: Promise<Search> }) {
 
       <nav
         aria-label="Filter by muscle group"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0"
+        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         <Link
           href={href({ muscle: null })}
@@ -97,7 +97,7 @@ async function Library({ searchParams }: { searchParams: Promise<Search> }) {
       </nav>
       <nav
         aria-label="Filter by equipment"
-        className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:px-0"
+        className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden"
       >
         <Link
           href={href({ equipment: null })}

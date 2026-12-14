@@ -36,8 +36,8 @@ src/
     (app)/workout/routines/[splitId]     edit routine: rename, activate, days (reorder), delete [Phase 3]
     (app)/workout/days/[dayId]           a workout day: exercises (reorder/remove), rename/delete [Phase 3]
     (app)/workout/days/[dayId]/add       exercise picker: search + muscle filter                [Phase 3]
-    (app)/workout/[sessionId]            exercise cards for the active session   (Phase 5)
-    (app)/workout/[sessionId]/[exercise] exercise detail + weight entry          (Phase 5)
+    (app)/workout/session/[sessionId]    a workout: exercise cards, complete / discard (draft) or review (finished) [Phase 5]
+    (app)/workout/session/[sessionId]/[slug]  log the highest weight: previous, difference, correct/remove [Phase 5]
     (app)/exercises                      illustrated library: search, muscle + equipment filters [Phase 4]
     (app)/exercises/[slug]               detail: art, description, weight rule, (history/chart: Phase 6) [Phase 4]
     (app)/exercises/new                  create a private custom exercise [Phase 4]

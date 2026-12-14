@@ -70,3 +70,12 @@ Still open (decided, scheduled):
 ## Phase 3 review (2026-12-14, independent read-only reviewer + 32-check two-user test)
 
 No cross-user read or write path found. Fixed: object-prototype keys (`constructor`, `__proto__`) in the preset lookup and the error banner (code); member-count rule and limit race (migration 8). Accepted for now: adding a day from a preset is not one transaction (a failed clean-up could leave an empty day the user can delete); names are charset-checked in the app only (add a DB check if names are ever rendered outside React). Phase 4 note: `exercises.owner_id` cascade vs `workout_day_exercises.exercise_id` restrict must be reconciled before account deletion is built.
+
+## Phase 5 review (2026-12-14, two-user live test)
+
+- Sessions and records are owner-only (RLS + composite foreign keys); the app role can insert only a few columns and update only `status` (sessions) or `weight`/`unit` (records). The database sets title, timestamps and completion time itself.
+- Writes go through `save_exercise_record` (SECURITY INVOKER, so RLS still applies, `search_path = ''`, EXECUTE for signed-in users only) and triggers that enforce the state machine, limits (20 sessions per day, 60 records per session) and ranges. Advisory locks stop simultaneous requests from slipping past the limits.
+- Found and fixed by the test: a negative weight was refused only by a later check (now validated in the function), and deleting a day was blocked by the session guard (migration 12).
+- Open: friends get no access yet (Phase 9 will add narrow definer functions honouring privacy settings).
+- **Independent read-only review done (no cross-user path found).** Findings fixed in migration 13: race between completing and removing the last record, double-tap on Save, and account deletion failing for users with a logged custom exercise (reproduced first). Accepted and written down in DECISIONS: client-chosen session date (±1 day), no audit trail for corrections (needed before Phase 9), free titles when there is no day (not creatable from the app), inactive shared exercises.
+- Account deletion cascade verified: profile, sessions, records and custom exercises all go; nothing is left behind.

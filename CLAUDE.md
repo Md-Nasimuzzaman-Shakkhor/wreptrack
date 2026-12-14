@@ -33,7 +33,7 @@ Supabase (Postgres, Auth with email code + password, Storage, RLS) · Vitest + R
 
 ## Product rules that code must respect
 
-- **One record per exercise per session**: `unique (session_id, exercise_id)`. Re-saving keeps the HIGHER weight.
+- **One record per exercise per session**: `unique (session_id, exercise_id)`. Saving again keeps the BEST weight (higher; for assisted exercises the LOWER assistance). "Correct" sets an exact value and may lower it.
 - **Only `completed` sessions count** toward calendar, graphs, reports, counts, feed and leaderboard. Drafts never do.
 - **"Previous"** = the most recent _completed_ session, before the current one, that contains the same exercise.
 - Weight is stored as entered (`weight`, `unit`) plus a generated canonical `weight_kg`; comparisons use `weight_kg`.

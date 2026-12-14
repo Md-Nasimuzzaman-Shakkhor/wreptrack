@@ -17,7 +17,11 @@ export function AppHeader({ communityCount }: { communityCount: CommunityCount }
     <header className="sticky top-0 z-30 border-b border-gunmetal bg-obsidian/90 backdrop-blur-md">
       <div className="flex h-14 items-center gap-2 px-3 sm:px-6">
         {/* mobile: monogram + compact lockup · desktop: sidebar carries the wordmark */}
-        <Link href="/home" className="flex min-w-0 items-center gap-2 lg:hidden" aria-label="WRepTrack home">
+        <Link
+          href="/home"
+          className="flex h-full min-w-0 items-center gap-2 lg:hidden"
+          aria-label="WRepTrack home"
+        >
           <Monogram title={null} compact className="shrink-0" />
           <span className="flex min-w-0 flex-col gap-0.5">
             <span className="font-display text-[1.05rem] leading-none tracking-[0.03em] text-platinum">

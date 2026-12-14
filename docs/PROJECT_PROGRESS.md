@@ -6,8 +6,8 @@
 | 1     | Foundation & visual design                  | ✅ Done 2026-12-14 — awaiting owner review                                                    |
 | 2     | Authentication & onboarding                 | 🟢 Done (email sign-in since 2026-12-14); real email-code sign-up to be verified by the owner |
 | 3     | Gym & workout management                    | 🟢 Done 2026-12-14 — awaiting owner review                                                    |
-| 4     | Exercise library (72 illustrated exercises) | ⏳                                                                                            |
-| 5     | Workout logging                             | ⏳                                                                                            |
+| 4     | Exercise library (72 illustrated exercises) | 🟢 Done 2026-12-14                                                                                            |
+| 5     | Workout logging                             | 🟢 Done 2026-12-14 — awaiting owner review                                                                                            |
 | 6     | Exercise progression                        | ⏳                                                                                            |
 | 7     | Home & member counter                       | ⏳                                                                                            |
 | 8     | Progress reports                            | ⏳                                                                                            |
@@ -92,3 +92,11 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 **Bugs found and fixed:** form lost the muscle/equipment choice after an error; picker's "create your own" was a 17 px text link (now a 48 px button); the earlier Phase 3 width check had measured loading skeletons (re-done properly).
 **Not in this phase (by design):** "recently used" (needs saved weights, Phase 5), history/graph on the detail page (Phase 6), photo upload for custom exercises.
 **Known limits:** illustrations are stylised, not anatomical; some poses are simplified (e.g. leg press, decline press); search matches name substrings or an exact lowercase alias; the library shows all results on one page (72 + up to 30 custom).
+
+## Phase 5 — Workout logging (2026-12-14)
+
+**Built:** migrations 11–13 (sessions and records with RLS, guard triggers, `save_exercise_record`, `previous_record`); Start/Resume workout from a day; the session screen (progress, exercise cards, Add another exercise, Complete, Discard); the logging screen (big decimal weight box, KG/LB, previous highest, difference with ▲ ▼ =, keep-best message, correct and remove with confirmation); resume card on Workout; ad-hoc "Log in this workout" from the library; the exercise page now shows the real last completed weight.
+**Checks:** 84 unit tests; two-user live tests (59 + 9 + 14 checks, including real parallel races and account deletion); real-browser flow; 42-check layout test; independent read-only security review; build, lint and type-check clean.
+**Bugs found and fixed:** deleting a day was blocked by the session guard; negative weights were refused only by a later check; the unit shown could differ from the unit submitted after a save (radios replaced by toggle buttons); the box now always shows the stored weight after a save; account deletion failed for users with a logged custom exercise (RESTRICT key); complete-vs-remove race; header logo tap area was 29px.
+**Not in this phase (by design):** progress chart (Phase 6), calendar and consistency (Phase 7), history view (Phase 8), friends' access to sessions (Phase 9), offline drafts (Phase 10). **"Recently used exercises" is deferred to Phase 6.**
+**Known limits:** see "Accepted for now" in DECISIONS.md (client-chosen session date, no correction audit trail, free titles without a day, inactive shared exercises). Playwright e2e suite and Lighthouse still not run.

@@ -211,3 +211,11 @@ Known limits: Gmail treats `a.b@gmail.com`, `ab@gmail.com` and `ab+x@gmail.com` 
 - **Session cookies are HttpOnly** because no code in the browser needs them (there is no browser Supabase client). If one is ever added, this must be reconsidered deliberately.
 - **A suspended account is signed out by the app** (`/auth/unavailable`) and cannot log in; database-level enforcement waits for an admin tool.
 - **e2e tests make their own accounts** through the service key in `.env.local` (never the dev-bypass, which will be deleted before launch).
+
+### 2026-12-15 · Phase 12 — deployment decisions
+
+- **"Live" is not "launched".** The site stays on Vercel Hobby and Gmail SMTP for friend testing. Public launch waits for the blockers in `docs/LAUNCH_CHECKLIST.md` (backups, forgot password, account deletion, real email sender, CAPTCHA, key rotation, removal of the dev login, commercial hosting plan).
+- **Error pages show a reference number, never technical details.** The number is the Next.js error digest, which matches the entry in Vercel's server logs.
+- **Health check touches no database.** `/api/health` only says the app answers; it cannot be used to put load on Supabase.
+- **No outside monitoring service is connected** without the owner's approval; free Vercel and Supabase logs are the monitoring for now.
+- **Dev bypass removal is the owner's call.** It is the owner's fast test login, so it is removed on the owner's go, not automatically.

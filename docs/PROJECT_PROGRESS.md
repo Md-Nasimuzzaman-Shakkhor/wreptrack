@@ -14,7 +14,7 @@
 | 9     | Friends & social                            | 🟢 Done 2026-12-15 — awaiting owner review                                                    |
 | 10    | Mobile & PWA                                | 🟢 Done 2026-12-15 — awaiting owner review                                                    |
 | 11    | Security & testing audit                    | 🟢 Done 2026-12-15 — awaiting owner review                                                    |
-| 12    | Deployment                                  | ⏳                                                                                            |
+| 12    | Deployment                                  | 🟡 Live for friend testing; public launch blocked — see docs/LAUNCH_CHECKLIST.md              |
 
 ## Phase 1 — Foundation & visual design (2026-12-14)
 
@@ -187,3 +187,15 @@ Security review (subagent) findings handled in migration 4 + code; open items ar
 **Known bugs / not done:** see "Open items after Phase 11" in `docs/SECURITY_NOTES.md`. Not run: a real iPhone, real poor-connection tests, Lighthouse on signed-in pages.
 
 **How to verify:** `npm run audit:db` (needs `.env.local`), `npm run test`, `npm run test:e2e` (starts or reuses the dev server; set `E2E_BASE_URL=http://localhost:3100` to run against a production build), `npm run lint`, `npm run typecheck`.
+
+## Phase 12 — Deployment (2026-12-15)
+
+**Status: the site is live and working for friend testing; it is not ready for a public launch.** The full list is in `docs/LAUNCH_CHECKLIST.md`.
+
+**Done (code):** branded error page (`src/app/error.tsx`, shows a reference number that matches the server logs), last-resort `global-error.tsx`, branded 404 (`not-found.tsx`, checked at 360px), `GET /api/health` for uptime monitors (no database), the launch checklist with deploy and rollback routine, and an honest list of unmet section-26 items.
+
+**Verified on the live site (https://wreptrack.vercel.app):** all public pages, manifest, service worker, offline page, icons and exercise art return 200; all 7 protected routes redirect a signed-out visitor to login; CSP, HSTS, nosniff and frame denial headers are present; the login page shows no Dev tester buttons; the public member count answers (4).
+
+**Release check findings:** (1) `DEV-BYPASS` is still in the code and 2 `@wreptrack.test` accounts remain (launch BLOCKER, waiting for the owner's go); (2) **no restorable backup exists** (Supabase reports `walg_enabled: true`, `pitr_enabled: false`, zero backups); (3) no forgot-password flow; (4) no account deletion or data export; (5) the header bell does nothing; (6) Gmail SMTP is test-only; (7) Vercel Hobby is non-commercial.
+
+**Not done:** error monitoring beyond Vercel/Supabase logs (Sentry needs the owner's approval); custom domain; a data-export backup script (blocked by the auto-mode safety check because it copies all members' data, including emails, to the local disk — needs an explicit owner OK); Supabase dashboard settings (CAPTCHA, URL configuration, SMTP provider) that only the owner can change.

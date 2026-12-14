@@ -49,7 +49,7 @@
 
 ## Backups & monitoring
 
-- Supabase daily backups (Pro plan adds PITR). Vercel + Supabase logs; optional Sentry in Phase 12 (owner approval).
+- Supabase daily backups (Pro plan adds PITR). **As of 2026-12-15 this project reports no restorable backup** (`pitr_enabled: false`, zero backups listed): see LAUNCH_CHECKLIST blocker 7. Vercel + Supabase logs; optional Sentry needs owner approval.
 
 ## Review cadence
 
